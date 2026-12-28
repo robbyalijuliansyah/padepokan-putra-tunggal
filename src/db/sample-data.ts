@@ -1,0 +1,238 @@
+import type { Category } from "./schema";
+import type { PublicSheepDetail } from "./queries";
+
+export const SAMPLE_CATEGORIES: Array<Category & { listingCount: number }> = [
+  {
+    id: 1,
+    name: "Breeding / Pejantan",
+    slug: "breeding",
+    description:
+      "Pejantan dan indukan pilihan sehat untuk kebutuhan ternak dan pengembangan kandang.",
+    listingCount: 2,
+  },
+  {
+    id: 2,
+    name: "Pembesaran",
+    slug: "pembesaran",
+    description:
+      "Bakalan domba siap gemuk dengan pakan teratur dan kondisi fisik prima.",
+    listingCount: 2,
+  },
+  {
+    id: 3,
+    name: "Paket Aqiqah / Qurban",
+    slug: "aqiqah-qurban",
+    description:
+      "Pilihan domba siap potong sesuai syariat untuk kebutuhan aqiqah dan qurban.",
+    listingCount: 2,
+  },
+];
+
+const now = new Date("2026-12-26T08:00:00Z");
+
+export const SAMPLE_SHEEP_DETAILS: PublicSheepDetail[] = [
+  {
+    id: 101,
+    code: "PPT-01",
+    title: "Pejantan Priangan Tanduk Melingkar #01",
+    slug: "pejantan-priangan-tanduk-melingkar-01",
+    status: "available",
+    breed: "Domba Priangan",
+    gender: "Jantan",
+    ageText: "±1,5 tahun",
+    weightKg: "42.5",
+    description:
+      "Data preview contoh (muncul sebelum koneksi Neon PostgreSQL aktif). Pejantan bertubuh proporsional, nafsu makan baik, cocok untuk kebutuhan breeding.",
+    videoUrl: null,
+    metaDescription:
+      "Pejantan Domba Priangan #01 bobot 42,5 kg siap breeding di Padepokan Putra Tunggal, Cipunagara, Subang.",
+    isFeatured: true,
+    isSampleData: true,
+    viewsCount: 24,
+    updatedAt: now,
+    categoryId: 1,
+    categoryName: "Breeding / Pejantan",
+    categorySlug: "breeding",
+    primaryImageUrl: "/images/banner.png",
+    primaryImageAlt: "Pejantan Priangan Tanduk Melingkar #01 — Padepokan Putra Tunggal",
+    images: [
+      {
+        id: 1,
+        listingId: 101,
+        imageUrl: "/images/banner.png",
+        altText: "Pejantan Priangan Tanduk Melingkar #01 — Padepokan Putra Tunggal",
+        sortOrder: 0,
+      },
+    ],
+  },
+  {
+    id: 102,
+    code: "PPT-02",
+    title: "Bakalan Jantan Siap Gemuk #02",
+    slug: "bakalan-jantan-siap-gemuk-02",
+    status: "available",
+    breed: "Domba Garut Cross",
+    gender: "Jantan",
+    ageText: "±8 bulan",
+    weightKg: "26.0",
+    description:
+      "Data preview contoh. Bakalan lincah dengan postur kaki kokoh, cocok untuk program pembesaran 3–6 bulan di kandang.",
+    videoUrl: null,
+    metaDescription:
+      "Bakalan jantan Domba Garut Cross #02 bobot 26 kg siap pembesaran di Padepokan Putra Tunggal, Subang.",
+    isFeatured: true,
+    isSampleData: true,
+    viewsCount: 19,
+    updatedAt: now,
+    categoryId: 2,
+    categoryName: "Pembesaran",
+    categorySlug: "pembesaran",
+    primaryImageUrl: "/images/banner.png",
+    primaryImageAlt: "Bakalan Jantan Siap Gemuk #02 — Padepokan Putra Tunggal",
+    images: [
+      {
+        id: 2,
+        listingId: 102,
+        imageUrl: "/images/banner.png",
+        altText: "Bakalan Jantan Siap Gemuk #02 — Padepokan Putra Tunggal",
+        sortOrder: 0,
+      },
+    ],
+  },
+  {
+    id: 103,
+    code: "PPT-03",
+    title: "Domba Siap Aqiqah Grade A #03",
+    slug: "domba-siap-aqiqah-grade-a-03",
+    status: "booked",
+    breed: "Domba Lokal",
+    gender: "Jantan",
+    ageText: "±1 tahun",
+    weightKg: "31.5",
+    description:
+      "Data preview contoh berstatus Dipesan DP. Hubungi WhatsApp untuk mengecek ketersediaan stok serupa di kandang Cipunagara.",
+    videoUrl: null,
+    metaDescription:
+      "Domba siap aqiqah Grade A #03 bobot 31,5 kg — status dipesan DP di Padepokan Putra Tunggal, Subang.",
+    isFeatured: true,
+    isSampleData: true,
+    viewsCount: 15,
+    updatedAt: now,
+    categoryId: 3,
+    categoryName: "Paket Aqiqah / Qurban",
+    categorySlug: "aqiqah-qurban",
+    primaryImageUrl: "/images/banner.png",
+    primaryImageAlt: "Domba Siap Aqiqah Grade A #03 — Padepokan Putra Tunggal",
+    images: [
+      {
+        id: 3,
+        listingId: 103,
+        imageUrl: "/images/banner.png",
+        altText: "Domba Siap Aqiqah Grade A #03 — Padepokan Putra Tunggal",
+        sortOrder: 0,
+      },
+    ],
+  },
+  {
+    id: 104,
+    code: "PPT-04",
+    title: "Paket Qurban Bobot Mantap #04",
+    slug: "paket-qurban-bobot-mantap-04",
+    status: "available",
+    breed: "Domba Priangan",
+    gender: "Jantan",
+    ageText: "±1,5 tahun",
+    weightKg: "38.0",
+    description:
+      "Data preview contoh. Siap kirim dalam kota Subang maupun luar kota termasuk wilayah Banten sesuai jadwal armada.",
+    videoUrl: null,
+    metaDescription:
+      "Paket Qurban domba jantan #04 bobot 38 kg dari Padepokan Putra Tunggal Subang.",
+    isFeatured: true,
+    isSampleData: true,
+    viewsCount: 12,
+    updatedAt: now,
+    categoryId: 3,
+    categoryName: "Paket Aqiqah / Qurban",
+    categorySlug: "aqiqah-qurban",
+    primaryImageUrl: "/images/banner.png",
+    primaryImageAlt: "Paket Qurban Bobot Mantap #04 — Padepokan Putra Tunggal",
+    images: [
+      {
+        id: 4,
+        listingId: 104,
+        imageUrl: "/images/banner.png",
+        altText: "Paket Qurban Bobot Mantap #04 — Padepokan Putra Tunggal",
+        sortOrder: 0,
+      },
+    ],
+  },
+  {
+    id: 105,
+    code: "PPT-05",
+    title: "Bakalan Pasangan Pembesaran #05",
+    slug: "bakalan-pasangan-pembesaran-05",
+    status: "available",
+    breed: "Domba Lokal Cross",
+    gender: "Campuran",
+    ageText: "±7 bulan",
+    weightKg: "23.5",
+    description:
+      "Data preview contoh. Cocok untuk pemula yang ingin mulai pembesaran dengan pilihan pakan hijauan dan konsentrat teratur.",
+    videoUrl: null,
+    metaDescription:
+      "Bakalan pasangan pembesaran #05 bobot 23,5 kg Padepokan Putra Tunggal Subang.",
+    isFeatured: true,
+    isSampleData: true,
+    viewsCount: 9,
+    updatedAt: now,
+    categoryId: 2,
+    categoryName: "Pembesaran",
+    categorySlug: "pembesaran",
+    primaryImageUrl: "/images/banner.png",
+    primaryImageAlt: "Bakalan Pasangan Pembesaran #05 — Padepokan Putra Tunggal",
+    images: [
+      {
+        id: 5,
+        listingId: 105,
+        imageUrl: "/images/banner.png",
+        altText: "Bakalan Pasangan Pembesaran #05 — Padepokan Putra Tunggal",
+        sortOrder: 0,
+      },
+    ],
+  },
+  {
+    id: 106,
+    code: "PPT-06",
+    title: "Indukan Sehat Produktif #06",
+    slug: "indukan-sehat-produktif-06",
+    status: "sold",
+    breed: "Domba Priangan",
+    gender: "Betina",
+    ageText: "±2 tahun",
+    weightKg: "35.0",
+    description:
+      "Data preview contoh berstatus Terjual. Halaman tetap terbuka untuk menjaga portofolio & mencegah error 404 SEO.",
+    videoUrl: null,
+    metaDescription:
+      "Arsip penjualan indukan Domba Priangan #06 Padepokan Putra Tunggal Subang.",
+    isFeatured: true,
+    isSampleData: true,
+    viewsCount: 28,
+    updatedAt: now,
+    categoryId: 1,
+    categoryName: "Breeding / Pejantan",
+    categorySlug: "breeding",
+    primaryImageUrl: "/images/banner.png",
+    primaryImageAlt: "Indukan Sehat Produktif #06 — Padepokan Putra Tunggal",
+    images: [
+      {
+        id: 6,
+        listingId: 106,
+        imageUrl: "/images/banner.png",
+        altText: "Indukan Sehat Produktif #06 — Padepokan Putra Tunggal",
+        sortOrder: 0,
+      },
+    ],
+  },
+];

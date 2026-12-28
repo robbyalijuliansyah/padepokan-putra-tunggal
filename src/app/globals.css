@@ -1,0 +1,129 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Hex reference tokens (DESIGN.md) */
+  --color-forest: #1e4631;
+  --color-forest-hover: #153323;
+  --color-forest-ink: #1e4631;
+  --color-sage-soft: #e5ede8;
+  --color-gold: #c08a3e;
+  --color-sand: #f4efe6;
+  --color-surface: #ffffff;
+  --color-ink: #1f2924;
+  --color-muted: #5a665f;
+  --color-border: #ddd6c9;
+
+  /* RGB channels for Tailwind opacity utilities */
+  --color-forest-rgb: 30 70 49;
+  --color-forest-hover-rgb: 21 51 35;
+  --color-forest-ink-rgb: 30 70 49;
+  --color-sage-soft-rgb: 229 237 232;
+  --color-gold-rgb: 192 138 62;
+  --color-sand-rgb: 244 239 230;
+  --color-surface-rgb: 255 255 255;
+  --color-ink-rgb: 31 41 36;
+  --color-muted-rgb: 90 102 95;
+  --color-border-rgb: 221 214 201;
+  --color-hero-rgb: 30 70 49;
+
+  --shadow-soft: 0 4px 24px -6px rgba(30, 70, 49, 0.1);
+  --shadow-card: 0 2px 12px -4px rgba(31, 41, 36, 0.07);
+
+  color-scheme: light;
+}
+
+.dark {
+  /* Deep Pine Heritage — sinkron dengan identitas logo Forest Green & Earthy Gold */
+  --color-forest: #2f6f4e;
+  --color-forest-hover: #3d8660;
+  --color-forest-ink: #8fd1ae;
+  --color-sage-soft: #203629;
+  --color-gold: #d8a24e;
+  --color-sand: #0f1913;
+  --color-surface: #16241c;
+  --color-ink: #f1ece3;
+  --color-muted: #a7b4ac;
+  --color-border: #283c30;
+
+  --color-forest-rgb: 47 111 78;
+  --color-forest-hover-rgb: 61 134 96;
+  --color-forest-ink-rgb: 143 209 174;
+  --color-sage-soft-rgb: 32 54 41;
+  --color-gold-rgb: 216 162 78;
+  --color-sand-rgb: 15 25 19;
+  --color-surface-rgb: 22 36 28;
+  --color-ink-rgb: 241 236 227;
+  --color-muted-rgb: 167 180 172;
+  --color-border-rgb: 40 60 48;
+  --color-hero-rgb: 17 34 25;
+
+  --shadow-soft: 0 8px 28px -8px rgba(0, 0, 0, 0.45);
+  --shadow-card: 0 4px 16px -6px rgba(0, 0, 0, 0.35);
+
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+body {
+  background-color: var(--color-sand);
+  color: var(--color-ink);
+  overflow-x: hidden;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Mencegah horizontal scrollbar pada Chip horizontal mobile */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes shiny-sweep {
+  0% {
+    background-position: 200% center;
+  }
+  100% {
+    background-position: -200% center;
+  }
+}
+
+.animate-shiny-text {
+  background-size: 220% auto;
+  animation: shiny-sweep 5.5s linear infinite;
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 30s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-shiny-text,
+  .animate-marquee {
+    animation: none;
+  }
+}

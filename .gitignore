@@ -1,0 +1,50 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.js
+.yarn/install-state.gz
+
+# Testing
+/coverage
+
+# Next.js
+/.next/
+/out/
+
+# Production
+/build
+
+# Misc
+.DS_Store
+*.pem
+
+# Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Local env files (WAJIB diabaikan — jangan pernah commit rahasia)
+.env
+.env.*
+!.env.example
+
+# Vercel
+.vercel
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# File lokal non-project (dokumen tugas, referensi mentah, konfigurasi agent/CLI lokal)
+/.agents/
+/skills-lock.json
+/.neon
+/FINAL PROJECT KELOMPOK.pdf
+/design.jpg
+/logo.png
+/Padepokan Putra Tunggal Sheep Farm Banner.png
+/AGENTS.md
+/DESIGN.md
+/PRD.md
+
+.neon
