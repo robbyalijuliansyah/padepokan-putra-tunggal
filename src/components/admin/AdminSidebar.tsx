@@ -72,17 +72,17 @@ export function AdminSidebar({
   const SidebarContent = (
     <div className="flex flex-col h-full">
       {/* Brand Header */}
-      <div className="p-5 border-b border-borderline flex items-center justify-between gap-2">
+      <div className="px-4 py-3.5 border-b border-borderline flex items-center justify-between gap-2 shrink-0">
         <Link
           href="/admin"
           onClick={() => setDrawerOpen(false)}
           className="min-w-0"
         >
           <Logo
-            size={34}
+            size={32}
             logoUrl={logoUrl}
             brandName={brandName}
-            textClassName="text-[13px] leading-tight whitespace-normal"
+            textClassName="text-[13px] leading-snug whitespace-normal"
           />
         </Link>
         <button
@@ -96,14 +96,14 @@ export function AdminSidebar({
       </div>
 
       {/* Admin Profile Card */}
-      <div className="px-4 pt-4">
-        <div className="rounded-2xl border border-borderline bg-sand/50 p-3 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full bg-forest text-white text-xs font-bold flex items-center justify-center shrink-0 ring-2 ring-gold/40">
+      <div className="px-3.5 pt-3 shrink-0">
+        <div className="rounded-xl border border-borderline bg-sand/50 px-3 py-2.5 flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-full bg-forest text-white text-[11px] font-bold flex items-center justify-center shrink-0 ring-2 ring-gold/40">
             {initials || "AD"}
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-xs font-bold text-ink truncate">{adminName}</p>
-            <p className="text-[11px] text-muted inline-flex items-center gap-1 mt-0.5">
+            <p className="text-[10px] text-muted inline-flex items-center gap-1">
               <ShieldCheck className="w-3 h-3 text-forest-ink shrink-0" />
               <span>Pengelola Utama</span>
             </p>
@@ -112,7 +112,10 @@ export function AdminSidebar({
       </div>
 
       {/* Navigation Links */}
-      <nav aria-label="Navigasi admin" className="p-4 flex-1 space-y-1.5 overflow-y-auto">
+      <nav
+        aria-label="Navigasi admin"
+        className="px-3.5 py-3 flex-1 space-y-1 overflow-y-auto no-scrollbar"
+      >
         <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-muted">
           Menu Utama
         </p>
@@ -126,7 +129,7 @@ export function AdminSidebar({
               href={link.href}
               onClick={() => setDrawerOpen(false)}
               className={cn(
-                "relative flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold transition-all",
+                "relative flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-semibold transition-all",
                 active
                   ? "bg-sage-soft text-forest-ink shadow-card"
                   : "text-ink hover:bg-sand hover:text-forest-ink"
@@ -135,7 +138,7 @@ export function AdminSidebar({
               {active && (
                 <span
                   aria-hidden="true"
-                  className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-gold"
+                  className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r-full bg-gold"
                 />
               )}
               <Icon className="w-4 h-4 shrink-0" />
@@ -144,7 +147,7 @@ export function AdminSidebar({
           );
         })}
 
-        <div className="pt-4 mt-4 border-t border-borderline/70 space-y-1">
+        <div className="pt-3 mt-3 border-t border-borderline/70 space-y-1">
           <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-muted">
             Tautan Cepat
           </p>
@@ -153,7 +156,7 @@ export function AdminSidebar({
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => setDrawerOpen(false)}
-            className="flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold text-muted hover:bg-sand hover:text-forest-ink transition-colors"
+            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-semibold text-muted hover:bg-sand hover:text-forest-ink transition-colors"
           >
             <ExternalLink className="w-4 h-4 shrink-0" />
             <span>Lihat Situs Publik</span>
@@ -162,7 +165,7 @@ export function AdminSidebar({
       </nav>
 
       {/* Bottom Controls */}
-      <div className="p-3.5 border-t border-borderline space-y-1 bg-sand/20">
+      <div className="px-3 py-2.5 border-t border-borderline space-y-0.5 bg-sand/20 shrink-0">
         <ThemeToggle variant="sidebar" />
         <LogoutButton />
       </div>

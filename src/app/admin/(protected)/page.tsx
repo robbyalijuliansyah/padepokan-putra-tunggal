@@ -91,31 +91,31 @@ export default async function AdminDashboardPage({
         </div>
       )}
 
-      {/* Header Banner Card */}
-      <div className="relative overflow-hidden rounded-2xl border border-borderline bg-surface p-5 sm:p-6 shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <SwarmField variant="subtle" className="opacity-55" />
-        <div className="relative z-10">
+      {/* Header Banner Card — Sejajar rapi di Desktop & Simetris di Mobile */}
+      <div className="relative overflow-hidden rounded-2xl border border-borderline bg-surface p-5 sm:p-6 shadow-card flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <SwarmField variant="subtle" className="opacity-50" />
+        <div className="relative z-10 min-w-0">
           <p className="text-[11px] font-bold uppercase tracking-widest text-gold mb-1">
             Ringkasan Kinerja &amp; Stok
           </p>
           <h1 className="font-display text-2xl sm:text-3xl text-forest-ink tracking-tight">
             Dashboard KPI
           </h1>
-          <p className="text-xs sm:text-sm text-muted mt-1 max-w-xl">
+          <p className="text-xs sm:text-sm text-muted mt-1 max-w-lg leading-relaxed">
             Pantau status stok domba, kunjungan halaman, kota tujuan, dan
             konversi WhatsApp untuk evaluasi proyek.
           </p>
         </div>
 
-        {/* Filter Periode & Export CSV */}
-        <div className="relative z-10 flex flex-wrap items-center gap-2 self-start lg:self-center">
-          <div className="inline-flex items-center rounded-full border border-borderline bg-sand/70 p-1">
+        {/* Filter Periode & Export CSV — 1 baris sejajar di desktop, simetris penuh di mobile */}
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center gap-2.5 w-full xl:w-auto shrink-0 pt-3 border-t border-borderline/60 xl:pt-0 xl:border-t-0">
+          <div className="grid grid-cols-3 sm:inline-flex items-center rounded-full border border-borderline bg-sand/70 p-1">
             {PERIOD_OPTIONS.map((opt) => (
               <Link
                 key={opt.key}
                 href={opt.key === "all" ? "/admin" : `/admin?periode=${opt.key}`}
                 className={cn(
-                  "rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
+                  "text-center rounded-full px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors",
                   activeKey === opt.key
                     ? "bg-forest text-white shadow-sm"
                     : "text-muted hover:text-ink"
@@ -128,10 +128,10 @@ export default async function AdminDashboardPage({
 
           <a
             href={`/api/admin/export${activeKey !== "all" ? `?periode=${activeKey}` : ""}`}
-            className="inline-flex items-center gap-1.5 rounded-full border border-borderline bg-surface px-4 py-2 text-xs font-semibold text-forest-ink hover:bg-sage-soft transition-colors shadow-sm"
+            className="inline-flex items-center justify-center gap-1.5 rounded-full border border-borderline bg-surface px-4 py-2 text-xs font-semibold text-forest-ink hover:bg-sage-soft transition-colors shadow-sm whitespace-nowrap"
           >
-            <Download className="w-3.5 h-3.5" />
-            Unduh Laporan (.CSV)
+            <Download className="w-3.5 h-3.5 shrink-0" />
+            <span>Unduh CSV</span>
           </a>
         </div>
       </div>
@@ -193,28 +193,31 @@ export default async function AdminDashboardPage({
 
       {/* Progres Target KPI SMART vs Realisasi */}
       <div className="rounded-2xl border border-borderline bg-surface p-5 sm:p-6 shadow-card space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Target className="w-5 h-5 text-gold" />
-            <h2 className="text-base font-bold text-ink">
-              Pencapaian Target KPI ({periodLabel})
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Target className="w-4 h-4 text-gold shrink-0" />
+            <h2 className="text-sm sm:text-base font-bold text-ink">
+              Pencapaian Target KPI
             </h2>
+            <span className="rounded-full bg-sage-soft px-2.5 py-0.5 text-[11px] font-semibold text-forest-ink">
+              {periodLabel}
+            </span>
           </div>
           <Link
             href="/admin/tampilan"
-            className="text-xs font-semibold text-forest-ink hover:underline"
+            className="text-xs font-semibold text-forest-ink hover:underline self-start sm:self-auto"
           >
-            Ubah angka target &rarr;
+            Atur target &rarr;
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
           <div className="rounded-xl border border-borderline bg-sand/35 p-4 space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-ink">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="font-semibold text-ink truncate">
                 Kunjungan Halaman Detail
               </span>
-              <span className="tabular-nums font-bold text-forest-ink">
+              <span className="tabular-nums font-bold text-forest-ink shrink-0">
                 {stats.totalViews} / {settings.targetMonthlyViews} ({viewsPct}%)
               </span>
             </div>
@@ -227,11 +230,11 @@ export default async function AdminDashboardPage({
           </div>
 
           <div className="rounded-xl border border-borderline bg-sand/35 p-4 space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-ink">
-                Klik CTA WhatsApp ({periodLabel})
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="font-semibold text-ink truncate">
+                Klik CTA WhatsApp
               </span>
-              <span className="tabular-nums font-bold text-gold">
+              <span className="tabular-nums font-bold text-gold shrink-0">
                 {stats.ctaCounts.total} / {settings.targetMonthlyCta} ({ctaPct}%)
               </span>
             </div>
@@ -245,35 +248,53 @@ export default async function AdminDashboardPage({
         </div>
       </div>
 
-      {/* Ringkasan Kunjungan & Klik CTA */}
+      {/* Ringkasan Kunjungan & Klik CTA — Sejajar & Simetris */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="rounded-2xl border border-borderline bg-surface p-5 sm:p-6 shadow-card flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-sage-soft text-forest-ink inline-flex items-center justify-center shrink-0">
-            <Eye className="w-5 h-5" />
+        <div className="rounded-2xl border border-borderline bg-surface p-5 sm:p-6 shadow-card flex flex-col justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div className="w-12 h-12 rounded-2xl bg-sage-soft text-forest-ink inline-flex items-center justify-center shrink-0">
+              <Eye className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-muted">
+                Total Kunjungan Halaman Detail
+              </p>
+              <p className="text-3xl font-bold text-ink tabular-nums mt-0.5">
+                <CountUpNumber value={stats.totalViews} />
+              </p>
+            </div>
           </div>
-          <div>
-            <p className="text-xs font-semibold text-muted">
-              Total Kunjungan Halaman Detail
-            </p>
-            <p className="text-3xl font-bold text-ink tabular-nums mt-0.5">
-              <CountUpNumber value={stats.totalViews} />
-            </p>
-            <p className="text-[11px] text-muted mt-0.5">
-              Akumulasi view seluruh halaman detail domba
-            </p>
+
+          <div className="grid grid-cols-2 gap-2 pt-3 border-t border-borderline text-center">
+            <div className="rounded-xl bg-sand/40 py-2 px-2">
+              <p className="text-[11px] text-muted">Rata-rata / Domba</p>
+              <p className="text-base font-bold text-ink tabular-nums">
+                {stats.totalListings > 0
+                  ? (stats.totalViews / stats.totalListings).toFixed(1)
+                  : "0"}
+              </p>
+            </div>
+            <div className="rounded-xl bg-sand/40 py-2 px-2">
+              <p className="text-[11px] text-muted">Rasio Klik WA</p>
+              <p className="text-base font-bold text-forest-ink tabular-nums">
+                {stats.totalViews > 0
+                  ? `${Math.min(100, Math.round((stats.ctaCounts.total / stats.totalViews) * 100))}%`
+                  : "0%"}
+              </p>
+            </div>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-borderline bg-surface p-5 sm:p-6 shadow-card space-y-3">
+        <div className="rounded-2xl border border-borderline bg-surface p-5 sm:p-6 shadow-card flex flex-col justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <div className="w-12 h-12 rounded-2xl bg-forest text-white inline-flex items-center justify-center shrink-0">
               <MessageCircle className="w-5 h-5" />
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="text-xs font-semibold text-muted">
                 Total Klik CTA WhatsApp ({periodLabel})
               </p>
-              <p className="text-3xl font-bold text-forest-ink tabular-nums">
+              <p className="text-3xl font-bold text-forest-ink tabular-nums mt-0.5">
                 <CountUpNumber value={stats.ctaCounts.total} />
               </p>
             </div>
