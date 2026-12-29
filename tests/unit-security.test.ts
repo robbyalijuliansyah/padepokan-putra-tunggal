@@ -376,8 +376,8 @@ describe("6. SEO JSON-LD & Kesiapan Integrasi Mailer", () => {
     const catalog = schema.hasOfferCatalog as {
       itemListElement: Array<{ itemOffered: { "@type": string; name: string } }>;
     };
-    assert.equal(catalog.itemListElement.length, 3); // 1 Product + 2 Services
-    assert.equal(catalog.itemListElement[0].itemOffered["@type"], "Product");
+    assert.equal(catalog.itemListElement.length, 3); // Katalog Produk Domba + 2 Layanan Jasa (tanpa harga nominal fiktif)
+    assert.equal(catalog.itemListElement[0].itemOffered["@type"], "Service");
     assert.equal(catalog.itemListElement[1].itemOffered["@type"], "Service");
     assert.equal(catalog.itemListElement[2].itemOffered["@type"], "Service");
 

@@ -79,32 +79,34 @@ export default async function SheepDetailPage({ params }: DetailPageProps) {
           },
         ];
 
-  const productSchema = {
+  const itemPageSchema = {
     "@context": "https://schema.org",
-    "@type": "Product",
+    "@type": "ItemPage",
     name: `${item.title} (${item.code})`,
     description: item.metaDescription,
-    sku: item.code,
-    category: item.categoryName,
-    image: gallery.map((g) =>
-      g.imageUrl.startsWith("http")
-        ? g.imageUrl
-        : `${SITE_CONFIG.siteUrl}${g.imageUrl}`
-    ),
-    brand: {
-      "@type": "Brand",
-      name: SITE_CONFIG.brandName,
+    url: `${SITE_CONFIG.siteUrl}/katalog/${item.slug}`,
+    primaryImageOfPage: {
+      "@type": "ImageObject",
+      url: gallery[0].imageUrl.startsWith("http")
+        ? gallery[0].imageUrl
+        : `${SITE_CONFIG.siteUrl}${gallery[0].imageUrl}`,
+      caption: gallery[0].altText,
     },
-    offers: {
-      "@type": "Offer",
-      url: `${SITE_CONFIG.siteUrl}/katalog/${item.slug}`,
-      availability:
-        item.status === "available"
-          ? "https://schema.org/InStock"
-          : item.status === "booked"
-            ? "https://schema.org/LimitedAvailability"
-            : "https://schema.org/SoldOut",
-      priceCurrency: "IDR",
+    about: {
+      "@type": "Thing",
+      name: `${item.title} (${item.code})`,
+      description: `${item.breed}, ${item.gender}, umur ${item.ageText}, bobot ${formatWeight(item.weightKg)}`,
+      identifier: item.code,
+      image: gallery.map((g) =>
+        g.imageUrl.startsWith("http")
+          ? g.imageUrl
+          : `${SITE_CONFIG.siteUrl}${g.imageUrl}`
+      ),
+    },
+    publisher: {
+      "@type": "LocalBusiness",
+      name: SITE_CONFIG.brandName,
+      url: SITE_CONFIG.siteUrl,
     },
   };
 
@@ -130,7 +132,7 @@ export default async function SheepDetailPage({ params }: DetailPageProps) {
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-      <JsonLd data={productSchema} />
+      <JsonLd data={itemPageSchema} />
       <JsonLd data={breadcrumbSchema} />
 
       <Link

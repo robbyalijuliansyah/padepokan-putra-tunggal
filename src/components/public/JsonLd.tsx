@@ -55,8 +55,11 @@ export function buildLocalBusinessWithServicesSchema(params: {
         {
           "@type": "Offer",
           itemOffered: {
-            "@type": "Product",
-            name: "Produk Ternak Domba (Breeding, Pembesaran, Aqiqah & Qurban)",
+            "@type": "Service",
+            name: "Katalog Produk Ternak Domba (Breeding, Pembesaran, Aqiqah & Qurban)",
+            serviceType: "Penjualan Ternak Domba",
+            description:
+              "Katalog stok domba siap pilih dengan reservasi dan konfirmasi harga langsung via WhatsApp.",
             url: `${siteUrl}/katalog`,
           },
         },
