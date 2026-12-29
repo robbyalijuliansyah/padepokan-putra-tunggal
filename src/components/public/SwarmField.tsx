@@ -193,33 +193,53 @@ export function SwarmField({
     const ro = new ResizeObserver(() => initParticles());
     ro.observe(canvas);
 
-    const onPointerMove = (e: MouseEvent) => {
+    const updatePointerFromCoords = (clientX: number, clientY: number) => {
       const rect = canvas.getBoundingClientRect();
       if (
-        e.clientX >= rect.left &&
-        e.clientX <= rect.right &&
-        e.clientY >= rect.top &&
-        e.clientY <= rect.bottom
+        clientX >= rect.left &&
+        clientX <= rect.right &&
+        clientY >= rect.top &&
+        clientY <= rect.bottom
       ) {
-        pointer.x = e.clientX - rect.left;
-        pointer.y = e.clientY - rect.top;
+        pointer.x = clientX - rect.left;
+        pointer.y = clientY - rect.top;
         pointer.active = true;
       } else {
         pointer.active = false;
       }
     };
+
+    const onPointerMove = (e: MouseEvent) => {
+      updatePointerFromCoords(e.clientX, e.clientY);
+    };
     const onPointerLeave = () => {
+      pointer.active = false;
+    };
+    const onTouchUpdate = (e: TouchEvent) => {
+      const touch = e.touches[0];
+      if (!touch) return;
+      updatePointerFromCoords(touch.clientX, touch.clientY);
+    };
+    const onTouchEnd = () => {
       pointer.active = false;
     };
 
     window.addEventListener("mousemove", onPointerMove, { passive: true });
     document.addEventListener("mouseleave", onPointerLeave);
+    window.addEventListener("touchstart", onTouchUpdate, { passive: true });
+    window.addEventListener("touchmove", onTouchUpdate, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", onTouchEnd, { passive: true });
 
     return () => {
       cancelAnimationFrame(rafId);
       ro.disconnect();
       window.removeEventListener("mousemove", onPointerMove);
       document.removeEventListener("mouseleave", onPointerLeave);
+      window.removeEventListener("touchstart", onTouchUpdate);
+      window.removeEventListener("touchmove", onTouchUpdate);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("touchcancel", onTouchEnd);
     };
   }, [variant]);
 
