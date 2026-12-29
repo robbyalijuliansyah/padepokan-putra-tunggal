@@ -3,6 +3,8 @@ import { generateGroundedChatReply } from "@/lib/ai-chat";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { chatRequestSchema } from "@/lib/validation";
 
+export const maxDuration = 30;
+
 export async function POST(request: Request) {
   const ip = getClientIp(request);
   const limit = checkRateLimit(`chat:${ip}`, 20, 60_000);

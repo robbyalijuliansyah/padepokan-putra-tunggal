@@ -137,7 +137,16 @@ async function discoverGeminiModel(apiKey: string): Promise<string | null> {
       .filter(Boolean);
 
     const picked =
-      usable.find((n) => /gemini-.*flash/i.test(n) && !/embedding|tts|image|audio|thinking/i.test(n)) ||
+      usable.find(
+        (n) =>
+          /flash-lite/i.test(n) &&
+          !/embedding|tts|image|audio|thinking/i.test(n)
+      ) ||
+      usable.find(
+        (n) =>
+          /gemini-.*flash/i.test(n) &&
+          !/embedding|tts|image|audio|thinking/i.test(n)
+      ) ||
       usable.find((n) => /gemini/i.test(n)) ||
       usable[0] ||
       null;
@@ -169,10 +178,8 @@ async function callGemini(
       [
         preferred,
         cachedGeminiModel,
-        "gemini-2.5-flash",
+        "gemini-flash-lite-latest",
         "gemini-flash-latest",
-        "gemini-2.0-flash",
-        "gemini-1.5-flash",
       ].filter((m): m is string => Boolean(m))
     )
   );
@@ -188,16 +195,13 @@ async function callGemini(
   const tryModel = async (model: string): Promise<string | null> => {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 14_000);
+    const timeout = setTimeout(() => controller.abort(), 22_000);
 
     try {
       const generationConfig: Record<string, unknown> = {
         temperature: 0.4,
-        maxOutputTokens: 1024,
+        maxOutputTokens: 512,
       };
-      if (model.startsWith("gemini-2.5")) {
-        generationConfig.thinkingConfig = { thinkingBudget: 0 };
-      }
 
       const res = await fetch(url, {
         method: "POST",
