@@ -11,82 +11,46 @@ interface SheepCarouselProps {
   intervalMs?: number;
 }
 
+/**
+ * Carousel otomatis berbasis CSS transform (tanpa overflow-x-auto / scroll-snap)
+ * sehingga tidak pernah memicu compositor NotifyScroll yang membatalkan LCP di Chrome/PageSpeed.
+ */
 export function SheepCarousel({
   items,
   intervalMs = 4000,
 }: SheepCarouselProps) {
-  const trackRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [visibleCount, setVisibleCount] = useState(3);
   const [isPaused, setIsPaused] = useState(false);
-
-  const getStepWidth = useCallback(() => {
-    const track = trackRef.current;
-    if (!track || !track.firstElementChild) return 0;
-    const first = track.firstElementChild as HTMLElement;
-    const style = window.getComputedStyle(track);
-    const gap = parseFloat(style.columnGap || style.gap || "20") || 20;
-    return first.offsetWidth + gap;
-  }, []);
-
-  const scrollToIndex = useCallback(
-    (index: number) => {
-      const track = trackRef.current;
-      if (!track || items.length === 0) return;
-      const step = getStepWidth();
-      if (step <= 0) return;
-      const safeIndex = ((index % items.length) + items.length) % items.length;
-      track.scrollTo({
-        left: safeIndex * step,
-        behavior: "smooth",
-      });
-      setActiveIndex(safeIndex);
-    },
-    [getStepWidth, items.length]
-  );
-
-  const handleNext = useCallback(() => {
-    const track = trackRef.current;
-    if (!track || items.length <= 1) return;
-    const maxScroll = track.scrollWidth - track.clientWidth;
-    if (track.scrollLeft >= maxScroll - 8) {
-      scrollToIndex(0);
-      return;
-    }
-    const step = getStepWidth();
-    if (step <= 0) return;
-    const nextIdx = Math.min(
-      items.length - 1,
-      Math.round(track.scrollLeft / step) + 1
-    );
-    scrollToIndex(nextIdx);
-  }, [getStepWidth, items.length, scrollToIndex]);
-
-  const handlePrev = useCallback(() => {
-    const track = trackRef.current;
-    if (!track || items.length <= 1) return;
-    if (track.scrollLeft <= 8) {
-      const maxScroll = track.scrollWidth - track.clientWidth;
-      track.scrollTo({ left: maxScroll, behavior: "smooth" });
-      setActiveIndex(items.length - 1);
-      return;
-    }
-    const step = getStepWidth();
-    if (step <= 0) return;
-    const prevIdx = Math.max(0, Math.round(track.scrollLeft / step) - 1);
-    scrollToIndex(prevIdx);
-  }, [getStepWidth, items.length, scrollToIndex]);
-
-  const handleScroll = useCallback(() => {
-    const track = trackRef.current;
-    if (!track) return;
-    const step = getStepWidth();
-    if (step <= 0) return;
-    const idx = Math.round(track.scrollLeft / step);
-    setActiveIndex(Math.min(items.length - 1, Math.max(0, idx)));
-  }, [getStepWidth, items.length]);
+  const touchStartXRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (items.length <= 1 || isPaused) return;
+    const updateVisible = () => {
+      const w = window.innerWidth;
+      if (w < 640) setVisibleCount(1);
+      else if (w < 1024) setVisibleCount(2);
+      else setVisibleCount(3);
+    };
+    updateVisible();
+    window.addEventListener("resize", updateVisible, { passive: true });
+    return () => window.removeEventListener("resize", updateVisible);
+  }, []);
+
+  const maxIndex = Math.max(0, items.length - visibleCount);
+  const clampedIndex = Math.min(activeIndex, maxIndex);
+
+  const handleNext = useCallback(() => {
+    if (maxIndex <= 0) return;
+    setActiveIndex((prev) => (prev >= maxIndex ? 0 : prev + 1));
+  }, [maxIndex]);
+
+  const handlePrev = useCallback(() => {
+    if (maxIndex <= 0) return;
+    setActiveIndex((prev) => (prev <= 0 ? maxIndex : prev - 1));
+  }, [maxIndex]);
+
+  useEffect(() => {
+    if (maxIndex <= 0 || isPaused) return;
     const reduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
@@ -99,20 +63,40 @@ export function SheepCarousel({
     }, intervalMs);
 
     return () => window.clearInterval(timer);
-  }, [items.length, isPaused, intervalMs, handleNext]);
+  }, [maxIndex, isPaused, intervalMs, handleNext]);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    setIsPaused(true);
+    touchStartXRef.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    const startX = touchStartXRef.current;
+    const endX = e.changedTouches[0]?.clientX ?? null;
+    touchStartXRef.current = null;
+    if (startX !== null && endX !== null) {
+      const diff = startX - endX;
+      if (diff > 40) handleNext();
+      else if (diff < -40) handlePrev();
+    }
+    setIsPaused(false);
+  };
+
+  const pageCount = maxIndex + 1;
+  const shiftPercent = (clampedIndex * 100) / visibleCount;
 
   return (
     <div
       className="space-y-4 mt-2"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      onTouchStart={() => setIsPaused(true)}
-      onTouchEnd={() => setIsPaused(false)}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
       onFocus={() => setIsPaused(true)}
       onBlur={() => setIsPaused(false)}
     >
       <div className="relative">
-        {items.length > 1 && (
+        {maxIndex > 0 && (
           <>
             <button
               type="button"
@@ -136,43 +120,46 @@ export function SheepCarousel({
           </>
         )}
 
-        {/* Track Kartu Carousel */}
-        <div
-          ref={trackRef}
-          onScroll={handleScroll}
-          className="flex gap-5 overflow-x-auto snap-x snap-mandatory no-scrollbar scroll-smooth pb-2 -mx-1 px-1"
-        >
-          {items.map((item) => (
-            <div
-              key={item.id}
-              className="shrink-0 snap-start w-full sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.834rem)]"
-            >
-              <SheepCard item={item} />
-            </div>
-          ))}
+        {/* Viewport klip murni tanpa scroll container */}
+        <div className="overflow-hidden pb-2">
+          <div
+            className="flex transition-transform duration-500 ease-out will-change-transform -mx-2.5"
+            style={{
+              transform: `translate3d(-${shiftPercent}%, 0, 0)`,
+            }}
+          >
+            {items.map((item) => (
+              <div
+                key={item.id}
+                className="shrink-0 w-full sm:w-1/2 lg:w-1/3 px-2.5"
+              >
+                <SheepCard item={item} />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
       {/* Indikator Titik — aksesibel dengan target sentuh nyaman */}
-      {items.length > 1 && (
+      {pageCount > 1 && (
         <div
           className="flex items-center justify-center gap-0.5 pt-1"
           aria-label="Navigasi slide stok domba"
         >
-          {items.map((item, idx) => (
+          {Array.from({ length: pageCount }, (_, idx) => (
             <button
-              key={item.id}
+              key={idx}
               type="button"
               suppressHydrationWarning
-              aria-current={idx === activeIndex ? "true" : undefined}
-              aria-label={`Tampilkan ${item.title}`}
-              onClick={() => scrollToIndex(idx)}
+              aria-current={idx === clampedIndex ? "true" : undefined}
+              aria-label={`Tampilkan slide ${idx + 1}`}
+              onClick={() => setActiveIndex(idx)}
               className="p-2 inline-flex items-center justify-center"
             >
               <span
                 className={cn(
                   "block h-2 rounded-full transition-all duration-300",
-                  idx === activeIndex
+                  idx === clampedIndex
                     ? "w-7 bg-forest"
                     : "w-2 bg-borderline hover:bg-gold"
                 )}
