@@ -147,3 +147,21 @@ export const resetPasswordSchema = z.object({
     .min(6, "Kata sandi baru minimal 6 karakter.")
     .max(128),
 });
+
+export const chatRequestSchema = z.object({
+  message: z
+    .string()
+    .trim()
+    .min(1, "Pesan tidak boleh kosong.")
+    .max(500, "Pesan maksimal 500 karakter."),
+  history: z
+    .array(
+      z.object({
+        role: z.enum(["user", "assistant"]),
+        content: z.string().trim().min(1).max(1000),
+      })
+    )
+    .max(10)
+    .optional()
+    .default([]),
+});
