@@ -22,6 +22,7 @@ import { AdminCharts } from "@/components/admin/AdminCharts";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { CountUpNumber } from "@/components/brand/CountUpNumber";
 import { SwarmField } from "@/components/public/SwarmField";
+import { formatServiceInterestSummary } from "@/lib/service-defaults";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -30,6 +31,7 @@ const CTA_LABEL = {
   wa_single: "Tanya Satuan",
   wa_cart: "Keranjang Minat",
   wa_chatbot: "Eskalasi Chatbot",
+  wa_service: "Layanan Jasa",
 } as const;
 
 const PERIOD_OPTIONS = [
@@ -300,7 +302,7 @@ export default async function AdminDashboardPage({
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-2 pt-3 border-t border-borderline text-center">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-borderline text-center">
             <div className="rounded-xl bg-sand/40 py-2 px-1">
               <p className="text-[11px] text-muted">Satuan</p>
               <p className="text-base font-bold text-ink tabular-nums">
@@ -319,6 +321,31 @@ export default async function AdminDashboardPage({
                 {stats.ctaCounts.wa_chatbot}
               </p>
             </div>
+            <div className="rounded-xl bg-gold/10 border border-gold/25 py-2 px-1">
+              <p className="text-[11px] text-gold font-semibold">Jasa</p>
+              <p className="text-base font-bold text-ink tabular-nums">
+                {stats.ctaCounts.wa_service}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted pt-1">
+            <span>
+              Minat Jasa:{" "}
+              <strong className="text-ink tabular-nums">
+                Perawatan ({stats.serviceInterestCounts.perawatan})
+              </strong>{" "}
+              &bull;{" "}
+              <strong className="text-ink tabular-nums">
+                Sembelih ({stats.serviceInterestCounts.sembelih})
+              </strong>
+            </span>
+            <Link
+              href="/admin/layanan"
+              className="font-semibold text-forest-ink hover:underline"
+            >
+              Kelola Jasa &rarr;
+            </Link>
           </div>
         </div>
       </div>
@@ -408,44 +435,66 @@ export default async function AdminDashboardPage({
                   <th className="py-2.5 pr-4">Waktu</th>
                   <th className="py-2.5 pr-4">Jenis CTA</th>
                   <th className="py-2.5 pr-4">Domba</th>
+                  <th className="py-2.5 pr-4">Minat Jasa</th>
                   <th className="py-2.5">Kota Tujuan</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-borderline/70">
-                {recentLogs.map((log) => (
-                  <tr
-                    key={log.id}
-                    className="hover:bg-sand/30 transition-colors"
-                  >
-                    <td className="py-2.5 pr-4 text-xs text-muted whitespace-nowrap tabular-nums">
-                      {new Date(log.createdAt).toLocaleString("id-ID", {
-                        dateStyle: "short",
-                        timeStyle: "short",
-                      })}
-                    </td>
-                    <td className="py-2.5 pr-4 whitespace-nowrap">
-                      <span className="inline-flex items-center rounded-full bg-sage-soft px-2.5 py-0.5 text-xs font-semibold text-forest-ink">
-                        {CTA_LABEL[log.actionType]}
-                      </span>
-                    </td>
-                    <td className="py-2.5 pr-4 text-xs text-ink">
-                      {log.listingTitle && log.listingSlug ? (
-                        <Link
-                          href={`/katalog/${log.listingSlug}`}
-                          target="_blank"
-                          className="hover:text-forest-ink hover:underline font-medium"
+                {recentLogs.map((log) => {
+                  const serviceLabel = formatServiceInterestSummary(
+                    log.serviceInterest
+                  );
+                  return (
+                    <tr
+                      key={log.id}
+                      className="hover:bg-sand/30 transition-colors"
+                    >
+                      <td className="py-2.5 pr-4 text-xs text-muted whitespace-nowrap tabular-nums">
+                        {new Date(log.createdAt).toLocaleString("id-ID", {
+                          dateStyle: "short",
+                          timeStyle: "short",
+                        })}
+                      </td>
+                      <td className="py-2.5 pr-4 whitespace-nowrap">
+                        <span
+                          className={cn(
+                            "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
+                            log.actionType === "wa_service"
+                              ? "bg-gold/15 text-gold"
+                              : "bg-sage-soft text-forest-ink"
+                          )}
                         >
-                          [{log.listingCode}] {log.listingTitle}
-                        </Link>
-                      ) : (
-                        <span className="text-muted">Umum / Banyak item</span>
-                      )}
-                    </td>
-                    <td className="py-2.5 text-xs text-muted">
-                      {log.cityInput || "—"}
-                    </td>
-                  </tr>
-                ))}
+                          {CTA_LABEL[log.actionType]}
+                        </span>
+                      </td>
+                      <td className="py-2.5 pr-4 text-xs text-ink">
+                        {log.listingTitle && log.listingSlug ? (
+                          <Link
+                            href={`/katalog/${log.listingSlug}`}
+                            target="_blank"
+                            className="hover:text-forest-ink hover:underline font-medium"
+                          >
+                            [{log.listingCode}] {log.listingTitle}
+                          </Link>
+                        ) : (
+                          <span className="text-muted">Umum / Banyak item</span>
+                        )}
+                      </td>
+                      <td className="py-2.5 pr-4 text-xs">
+                        {serviceLabel ? (
+                          <span className="inline-flex items-center rounded-full bg-gold/15 px-2.5 py-0.5 text-[11px] font-semibold text-ink">
+                            {serviceLabel}
+                          </span>
+                        ) : (
+                          <span className="text-muted">—</span>
+                        )}
+                      </td>
+                      <td className="py-2.5 text-xs text-muted">
+                        {log.cityInput || "—"}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

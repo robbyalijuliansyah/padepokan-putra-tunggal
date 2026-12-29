@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ChevronRight, ExternalLink, Video } from "lucide-react";
+import { ArrowLeft, ExternalLink, Video } from "lucide-react";
 import {
   getPublicSheepList,
   getSheepBySlug,
@@ -132,14 +132,6 @@ export default async function SheepDetailPage({ params }: DetailPageProps) {
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
       <JsonLd data={productSchema} />
       <JsonLd data={breadcrumbSchema} />
-
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-muted mb-4">
-        <Link href="/" className="hover:text-forest-ink">Beranda</Link>
-        <ChevronRight className="w-3.5 h-3.5" />
-        <Link href="/katalog" className="hover:text-forest-ink">Katalog</Link>
-        <ChevronRight className="w-3.5 h-3.5" />
-        <span className="text-ink font-medium truncate max-w-[220px] sm:max-w-none">{item.title}</span>
-      </nav>
 
       <Link
         href="/katalog"

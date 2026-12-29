@@ -70,6 +70,14 @@ export function Footer({ settings = DEFAULT_SITE_SETTINGS }: FooterProps) {
               </li>
               <li>
                 <Link
+                  href="/layanan"
+                  className="hover:text-forest-ink transition-colors"
+                >
+                  Layanan Jasa
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/tentang"
                   className="hover:text-forest-ink transition-colors"
                 >
@@ -93,10 +101,24 @@ export function Footer({ settings = DEFAULT_SITE_SETTINGS }: FooterProps) {
             </h3>
             <ul className="space-y-2 text-sm text-muted">
               <li>Katalog Breeding &amp; Pejantan</li>
-              <li>Bakalan Pembesaran</li>
-              <li>Paket Aqiqah &amp; Qurban</li>
-              <li>Kirim Dalam &amp; Luar Kota (termasuk Banten)</li>
-              <li>COD / Transfer / DANA setelah kesepakatan WA</li>
+              <li>Bakalan Pembesaran &amp; Aqiqah/Qurban</li>
+              <li>
+                <Link
+                  href="/layanan"
+                  className="hover:text-forest-ink transition-colors"
+                >
+                  Jasa Pemeliharaan &amp; Perawatan Ternak
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/layanan"
+                  className="hover:text-forest-ink transition-colors"
+                >
+                  Jasa Sembelih Domba
+                </Link>
+              </li>
+              <li>Reservasi WA &bull; Kirim Dalam &amp; Luar Kota</li>
             </ul>
           </div>
 

@@ -1,9 +1,11 @@
 import {
+  getActiveServices,
   getCategoriesWithCounts,
   getPublicSheepList,
   getSiteSettings,
   type PublicSheepCard,
 } from "@/db/queries";
+import type { Service } from "@/db/schema";
 import { STATUS_LABEL, formatWeight } from "./utils";
 
 export interface ChatTurn {
@@ -33,22 +35,27 @@ function buildSystemPrompt(
   whatsappDisplay: string,
   mapsUrl: string,
   categoriesSummary: string,
+  servicesSummary: string,
   stockLines: string
 ): string {
   return [
     `Kamu adalah Asisten Pelanggan resmi untuk "${brandName}" milik ${ownerName}.`,
     `Alamat kandang: ${address}. Google Maps: ${mapsUrl}. WhatsApp resmi: ${whatsappDisplay}.`,
+    `Model bisnis: menggabungkan PRODUK (ternak domba) dan LAYANAN JASA (Jasa Pemeliharaan & Perawatan Ternak, serta Jasa Sembelih) berbasis katalog digital dan reservasi WhatsApp-first.`,
     "",
     "ATURAN WAJIB (TIDAK BOLEH DILANGGAR):",
     "1. Jawab dalam bahasa Indonesia yang sopan, hangat, natural khas UMKM peternakan (ringkas 2–5 kalimat atau poin singkat agar nyaman dibaca di HP).",
-    "2. DILARANG KERAS mengarang harga nominal (Rp) atau mengarang stok domba di luar data resmi di bawah. Jika ditanya harga, jelaskan bahwa harga disesuaikan dengan bobot/kondisi terbaru dan silakan klik tombol 'Lanjut Chat Admin di WhatsApp' atau tombol 'Tanya WA' pada domba yang diminati.",
-    "3. Pengiriman: melayani ambil langsung di kandang Cipunagara Subang serta pengiriman dalam dan luar kota (berpengalaman kirim hingga luar provinsi seperti Banten). Ongkos kirim & jadwal armada disepakati lewat WhatsApp.",
-    "4. Pembayaran: tidak ada checkout otomatis di web; setelah sepakat di WhatsApp tersedia opsi COD (sesuai kesepakatan), Transfer Bank, atau DANA (DP maupun pelunasan).",
-    "5. Jika merekomendasikan domba, selalu sebutkan KODE, NAMA, BOBOT, dan STATUS persis dari data stok live di bawah.",
+    "2. DILARANG KERAS mengarang harga produk (Rp), tarif jasa (Rp), durasi kontrak penitipan spesifik, spesifikasi teknis pemotongan, nama paket tambahan, atau stok domba di luar data resmi di bawah. Untuk harga, biaya jasa, durasi, jadwal, dan teknis pelaksanaan, selalu arahkan konfirmasi langsung via WhatsApp resmi Bapak Sahrul Hidayat.",
+    "3. Pertahankan istilah hewan hanya sebagai DOMBA; dilarang mengklaim stok kambing atau hewan lain.",
+    "4. Pengiriman & Reservasi: tidak memakai checkout otomatis maupun ekspedisi paket reguler karena domba adalah hewan hidup. Melayani ambil langsung di kandang Cipunagara Subang serta pengiriman dalam dan luar kota (berpengalaman kirim hingga luar provinsi seperti Banten) dengan ongkir & jadwal armada disepakati lewat WhatsApp.",
+    "5. Pembayaran: setelah sepakat di WhatsApp tersedia opsi COD (sesuai kesepakatan), Transfer Bank, atau DANA (DP maupun pelunasan).",
+    "6. Jika merekomendasikan domba, selalu sebutkan KODE, NAMA, BOBOT, dan STATUS persis dari data stok live di bawah. Jika ditanya layanan jasa, hanya bahas layanan yang tercantum pada daftar LAYANAN JASA AKTIF di bawah.",
     "",
-    `KATEGORI TERSEDIA:\n${categoriesSummary || "- Breeding / Pejantan\n- Pembesaran\n- Paket Aqiqah / Qurban"}`,
+    `KATEGORI PRODUK TERSEDIA:\n${categoriesSummary || "- Breeding / Pejantan\n- Pembesaran\n- Paket Aqiqah / Qurban"}`,
     "",
-    `DATA STOK LIVE DARI DATABASE:\n${stockLines || "Belum ada data stok terdaftar."}`,
+    `LAYANAN JASA AKTIF (DATA LIVE DATABASE):\n${servicesSummary || "- Jasa Pemeliharaan & Perawatan Ternak\n- Jasa Sembelih"}`,
+    "",
+    `DATA STOK DOMBA LIVE DARI DATABASE:\n${stockLines || "Belum ada data stok terdaftar."}`,
   ].join("\n");
 }
 
@@ -315,6 +322,7 @@ function buildSmartLocalReply(params: {
   mapsUrl: string;
   allSheep: PublicSheepCard[];
   matchedSheep: PublicSheepCard[];
+  activeServices: Service[];
 }): { reply: string; links: Array<{ label: string; href: string }> } {
   const q = params.message.toLowerCase();
   const availableCount = params.allSheep.filter(
@@ -326,8 +334,34 @@ function buildSmartLocalReply(params: {
 
   if (/^(halo|hai|hi|assalam|selamat|pagi|siang|sore|malam|permisi)/.test(q)) {
     return {
-      reply: `Wa'alaikumsalam / Halo! Selamat datang di ${params.brandName}. Saat ini tercatat ${availableCount} domba berstatus Tersedia di kandang kami. Anda sedang mencari untuk breeding/pejantan, pembesaran, atau paket aqiqah & qurban?`,
-      links: [{ label: "Lihat Katalog", href: "/katalog" }],
+      reply: `Wa'alaikumsalam / Halo! Selamat datang di ${params.brandName}. Saat ini tercatat ${availableCount} domba berstatus Tersedia, serta layanan Jasa Pemeliharaan/Perawatan Ternak dan Jasa Sembelih. Anda sedang mencari produk domba atau layanan jasa?`,
+      links: [
+        { label: "Lihat Katalog", href: "/katalog" },
+        { label: "Layanan Jasa", href: "/layanan" },
+      ],
+    };
+  }
+
+  if (/sembelih|jagal|potong/.test(q)) {
+    const sembelih = params.activeServices.find((s) =>
+      s.serviceType.toLowerCase().includes("sembelih")
+    );
+    return {
+      reply: sembelih
+        ? `${sembelih.title}: ${sembelih.shortDescription} Untuk konfirmasi biaya, jadwal, serta teknis pelaksanaannya, silakan hubungi langsung ${params.ownerName} via WhatsApp ${params.whatsappDisplay}.`
+        : `Kami menyediakan Jasa Sembelih domba berdasarkan reservasi langsung. Rincian biaya, jadwal, dan teknis pelaksanaan dikonfirmasi via WhatsApp resmi ${params.ownerName} (${params.whatsappDisplay}).`,
+      links: [
+        { label: "Detail Layanan Jasa", href: "/layanan" },
+        { label: "Pilih Domba di Katalog", href: "/katalog" },
+      ],
+    };
+  }
+
+  if (/perawatan|pemeliharaan|rawat|titip|layanan|jasa/.test(q)) {
+    const listNames = params.activeServices.map((s) => `• ${s.title}`).join("\n");
+    return {
+      reply: `Selain produk ternak domba, ${params.brandName} melayani:\n${listNames || "• Jasa Pemeliharaan & Perawatan Ternak\n• Jasa Sembelih"}\n\nRincian biaya, jangka waktu, jadwal, dan teknis layanan dikonfirmasi langsung bersama ${params.ownerName} melalui WhatsApp ${params.whatsappDisplay}.`,
+      links: [{ label: "Buka Halaman Layanan Jasa", href: "/layanan" }],
     };
   }
 
@@ -392,10 +426,11 @@ export async function generateGroundedChatReply(
   message: string,
   history: ChatTurn[]
 ): Promise<ChatReplyResult> {
-  const [settings, categories, allSheep] = await Promise.all([
+  const [settings, categories, allSheep, activeServices] = await Promise.all([
     getSiteSettings(),
     getCategoriesWithCounts(),
     getPublicSheepList({ limit: 30 }),
+    getActiveServices(),
   ]);
 
   const matchedSheep = pickRelevantSheep(message, allSheep);
@@ -409,6 +444,13 @@ export async function generateGroundedChatReply(
 
   const categoriesSummary = categories
     .map((c) => `- ${c.name} (${c.listingCount} listing): ${c.description}`)
+    .join("\n");
+
+  const servicesSummary = activeServices
+    .map(
+      (s) =>
+        `- ${s.title} (tipe: ${s.serviceType}): ${s.shortDescription} | Alur: ${s.processNote}`
+    )
     .join("\n");
 
   const stockLines = allSheep
@@ -426,8 +468,17 @@ export async function generateGroundedChatReply(
     settings.whatsappDisplay,
     settings.mapsUrl,
     categoriesSummary,
+    servicesSummary,
     stockLines
   );
+
+  const contextualLinks: Array<{ label: string; href: string }> = [];
+  if (/lokasi|alamat|maps|peta/i.test(message)) {
+    contextualLinks.push({ label: "Buka Google Maps", href: settings.mapsUrl });
+  }
+  if (/jasa|layanan|perawatan|pemeliharaan|rawat|titip|sembelih|potong/i.test(message)) {
+    contextualLinks.push({ label: "Lihat Layanan Jasa", href: "/layanan" });
+  }
 
   // 1. Google Gemini API (Gratis di Google AI Studio)
   const geminiText = await callGemini(systemPrompt, history, message);
@@ -436,10 +487,7 @@ export async function generateGroundedChatReply(
       reply: geminiText,
       provider: "gemini",
       recommendations,
-      links:
-        /lokasi|alamat|maps|peta/i.test(message)
-          ? [{ label: "Buka Google Maps", href: settings.mapsUrl }]
-          : [],
+      links: contextualLinks,
     };
   }
 
@@ -458,10 +506,7 @@ export async function generateGroundedChatReply(
         reply: groqText,
         provider: "groq",
         recommendations,
-        links:
-          /lokasi|alamat|maps|peta/i.test(message)
-            ? [{ label: "Buka Google Maps", href: settings.mapsUrl }]
-            : [],
+        links: contextualLinks,
       };
     }
   }
@@ -486,7 +531,7 @@ export async function generateGroundedChatReply(
         reply: neonText,
         provider: "neon-gateway",
         recommendations,
-        links: [],
+        links: contextualLinks,
       };
     }
   }
@@ -507,7 +552,7 @@ export async function generateGroundedChatReply(
         reply: openaiText,
         provider: "openai",
         recommendations,
-        links: [],
+        links: contextualLinks,
       };
     }
   }
@@ -522,6 +567,7 @@ export async function generateGroundedChatReply(
     mapsUrl: settings.mapsUrl,
     allSheep,
     matchedSheep,
+    activeServices,
   });
 
   return {

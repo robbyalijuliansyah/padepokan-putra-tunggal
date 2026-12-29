@@ -32,6 +32,14 @@ const FAQ_ITEMS = [
     q: "Apakah bisa datang langsung untuk mengecek kondisi domba?",
     a: "Tentu bisa. Mohon konfirmasi jadwal kunjungan melalui WhatsApp agar pengelola siap menyambut di kandang.",
   },
+  {
+    q: "Apakah tersedia Jasa Pemeliharaan/Perawatan Ternak dan Jasa Sembelih?",
+    a: "Ya, selain produk ternak domba, Padepokan Putra Tunggal juga melayani Jasa Pemeliharaan & Perawatan Ternak serta Jasa Sembelih. Rincian biaya, jadwal, dan teknisnya dikonfirmasi langsung melalui WhatsApp resmi Bapak Sahrul Hidayat.",
+  },
+  {
+    q: "Mengapa pemesanan dilakukan lewat reservasi WhatsApp dan bukan checkout otomatis?",
+    a: "Karena domba adalah hewan hidup yang memerlukan pengecekan kondisi fisik, penyesuaian bobot aktual, armada angkut khusus ternak, serta kesepakatan jadwal untuk layanan perawatan atau penyembelihan.",
+  },
 ];
 
 export default async function KontakPage() {

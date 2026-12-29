@@ -5,21 +5,31 @@ import Image from "next/image";
 import Link from "next/link";
 import { MessageCircle, ShoppingBag, Trash2, X } from "lucide-react";
 import { useCart } from "./CartProvider";
+import { SERVICE_INTEREST_OPTIONS } from "@/lib/service-defaults";
 import { buildCartWaMessage, buildWhatsAppUrl, formatWeight } from "@/lib/utils";
 
 export function CartDrawer() {
   const { items, isOpen, closeDrawer, removeItem, clearCart } = useCart();
   const [city, setCity] = useState("");
+  const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
 
   if (!isOpen) return null;
+
+  function toggleService(key: string) {
+    setSelectedServices((prev) =>
+      prev.includes(key) ? prev.filter((item) => item !== key) : [...prev, key]
+    );
+  }
 
   async function handleCheckoutWa() {
     if (items.length === 0 || submitting) return;
     setSubmitting(true);
 
     const trimmedCity = city.trim();
-    const message = buildCartWaMessage(items, trimmedCity);
+    const serviceInterestValue =
+      selectedServices.length > 0 ? selectedServices.join(",") : null;
+    const message = buildCartWaMessage(items, trimmedCity, selectedServices);
     const waUrl = buildWhatsAppUrl(message);
 
     try {
@@ -30,6 +40,7 @@ export function CartDrawer() {
           listingId: null,
           actionType: "wa_cart",
           cityInput: trimmedCity || null,
+          serviceInterest: serviceInterestValue,
         }),
       });
     } catch {
@@ -154,6 +165,42 @@ export function CartDrawer() {
                 maxLength={120}
                 className="w-full rounded-full border border-borderline bg-surface px-4 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-forest/40 focus:border-forest"
               />
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-semibold text-ink">
+                  Sekalian Layanan Jasa Tambahan{" "}
+                  <span className="font-normal text-muted">(opsional)</span>
+                </p>
+                <Link
+                  href="/layanan"
+                  onClick={closeDrawer}
+                  className="text-[11px] font-semibold text-forest-ink hover:underline"
+                >
+                  Detail Jasa
+                </Link>
+              </div>
+              <div className="grid grid-cols-1 gap-1.5">
+                {SERVICE_INTEREST_OPTIONS.map((opt) => {
+                  const checked = selectedServices.includes(opt.key);
+                  return (
+                    <label
+                      key={opt.key}
+                      className="flex items-center gap-2 rounded-xl border border-borderline bg-surface px-3 py-2 text-xs font-medium text-ink cursor-pointer hover:border-forest/40 transition-colors"
+                    >
+                      <input
+                        type="checkbox"
+                        suppressHydrationWarning
+                        checked={checked}
+                        onChange={() => toggleService(opt.key)}
+                        className="rounded border-borderline accent-forest w-3.5 h-3.5 shrink-0"
+                      />
+                      <span>{opt.shortLabel}</span>
+                    </label>
+                  );
+                })}
+              </div>
             </div>
 
             <button

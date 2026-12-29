@@ -39,13 +39,28 @@ export async function POST(request: Request) {
   try {
     const db = getDb();
     await db.insert(ctaLogs).values({
-      listingId: parsed.data.listingId ?? null,
+      listingId: parsed.data.listingId,
       actionType: parsed.data.actionType,
-      cityInput: parsed.data.cityInput || null,
+      cityInput: parsed.data.cityInput,
+      serviceInterest: parsed.data.serviceInterest,
     });
 
     return NextResponse.json({ ok: true, recorded: true }, { status: 201 });
   } catch (error) {
+    // Fallback aman bila kolom service_interest atau enum wa_service belum dimigrasi di DB
+    if (parsed.data.actionType !== "wa_service") {
+      try {
+        const db = getDb();
+        await db.insert(ctaLogs).values({
+          listingId: parsed.data.listingId,
+          actionType: parsed.data.actionType,
+          cityInput: parsed.data.cityInput,
+        });
+        return NextResponse.json({ ok: true, recorded: true }, { status: 201 });
+      } catch {
+        // Lanjut lapor error di bawah
+      }
+    }
     console.error("POST /api/cta-logs error:", error);
     return NextResponse.json(
       { error: "Gagal mencatat log klik WhatsApp." },

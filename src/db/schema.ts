@@ -21,6 +21,7 @@ export const ctaActionTypeEnum = pgEnum("cta_action_type", [
   "wa_single",
   "wa_cart",
   "wa_chatbot",
+  "wa_service",
 ]);
 
 export const users = pgTable("users", {
@@ -95,6 +96,7 @@ export const ctaLogs = pgTable(
     }),
     actionType: ctaActionTypeEnum("action_type").notNull(),
     cityInput: varchar("city_input", { length: 120 }),
+    serviceInterest: text("service_interest"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -102,6 +104,27 @@ export const ctaLogs = pgTable(
   (table) => [
     index("cta_logs_action_idx").on(table.actionType),
     index("cta_logs_created_at_idx").on(table.createdAt),
+  ]
+);
+
+export const services = pgTable(
+  "services",
+  {
+    id: serial("id").primaryKey(),
+    title: varchar("title", { length: 160 }).notNull(),
+    slug: varchar("slug", { length: 180 }).notNull().unique(),
+    serviceType: varchar("service_type", { length: 64 }).notNull(),
+    shortDescription: varchar("short_description", { length: 300 }).notNull(),
+    description: text("description").notNull(),
+    processNote: text("process_note").notNull().default(""),
+    isActive: boolean("is_active").notNull().default(true),
+    sortOrder: integer("sort_order").notNull().default(0),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("services_active_sort_idx").on(table.isActive, table.sortOrder),
   ]
 );
 
@@ -197,6 +220,7 @@ export type Category = typeof categories.$inferSelect;
 export type SheepListing = typeof sheepListings.$inferSelect;
 export type SheepImage = typeof sheepImages.$inferSelect;
 export type CtaLog = typeof ctaLogs.$inferSelect;
+export type Service = typeof services.$inferSelect;
 export type SiteSettings = typeof siteSettings.$inferSelect;
 export type PasswordResetToken = typeof passwordResetTokens.$inferSelect;
 export type UploadedMedia = typeof uploadedMedia.$inferSelect;

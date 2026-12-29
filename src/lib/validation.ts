@@ -1,7 +1,12 @@
 import { z } from "zod";
 
 export const sheepStatusSchema = z.enum(["available", "booked", "sold"]);
-export const ctaActionTypeSchema = z.enum(["wa_single", "wa_cart", "wa_chatbot"]);
+export const ctaActionTypeSchema = z.enum([
+  "wa_single",
+  "wa_cart",
+  "wa_chatbot",
+  "wa_service",
+]);
 
 export const safeHttpUrlSchema = z
   .string()
@@ -36,11 +41,70 @@ export const loginSchema = z.object({
   password: z.string().min(6, "Password minimal 6 karakter.").max(128),
 });
 
-export const ctaLogPayloadSchema = z.object({
-  listingId: z.number().int().positive().nullable().optional(),
-  actionType: ctaActionTypeSchema,
-  cityInput: z.string().trim().max(120).optional().nullable(),
+export const ctaLogPayloadSchema = z
+  .object({
+    listingId: z.number().int().positive().nullable().optional(),
+    actionType: ctaActionTypeSchema,
+    cityInput: z.string().trim().max(120).optional().nullable(),
+    serviceInterest: z
+      .string()
+      .trim()
+      .max(120)
+      .regex(/^[a-z0-9_,\s-]*$/i, "Format layanan tidak valid.")
+      .optional()
+      .nullable(),
+    service_interest: z
+      .string()
+      .trim()
+      .max(120)
+      .regex(/^[a-z0-9_,\s-]*$/i, "Format layanan tidak valid.")
+      .optional()
+      .nullable(),
+  })
+  .transform((val) => ({
+    listingId: val.listingId ?? null,
+    actionType: val.actionType,
+    cityInput: val.cityInput || null,
+    serviceInterest:
+      (val.serviceInterest ?? val.service_interest ?? "").trim() || null,
+  }));
+
+export const createServiceSchema = z.object({
+  title: z.string().trim().min(3, "Judul layanan minimal 3 karakter.").max(160),
+  slug: z
+    .string()
+    .trim()
+    .min(3, "Slug minimal 3 karakter.")
+    .max(180)
+    .regex(
+      /^[a-z0-9-]+$/,
+      "Slug hanya boleh huruf kecil, angka, dan tanda hubung."
+    ),
+  serviceType: z
+    .string()
+    .trim()
+    .min(2, "Tipe layanan wajib diisi (contoh: perawatan / sembelih).")
+    .max(64)
+    .regex(
+      /^[a-z0-9_-]+$/,
+      "Tipe layanan hanya boleh huruf kecil, angka, underscore, atau tanda hubung."
+    ),
+  shortDescription: z
+    .string()
+    .trim()
+    .min(10, "Ringkasan layanan minimal 10 karakter.")
+    .max(300),
+  description: z
+    .string()
+    .trim()
+    .min(15, "Deskripsi lengkap minimal 15 karakter.")
+    .max(2000),
+  processNote: z.string().trim().max(1000).optional().default(""),
+  isActive: z.boolean().optional().default(true),
+  sortOrder: z.coerce.number().int().min(0).max(999).optional().default(0),
 });
+
+export const updateServiceSchema = createServiceSchema.partial();
 
 export const catalogQuerySchema = z.object({
   kategori: z.string().trim().max(120).optional(),

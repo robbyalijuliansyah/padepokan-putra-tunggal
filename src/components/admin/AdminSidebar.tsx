@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   BarChart3,
   ExternalLink,
+  HeartHandshake,
   ListOrdered,
   Menu,
   MessageSquareQuote,
@@ -23,6 +24,7 @@ import { cn } from "@/lib/utils";
 const ADMIN_LINKS = [
   { href: "/admin", label: "Dashboard KPI", icon: BarChart3 },
   { href: "/admin/domba", label: "Kelola Domba", icon: ListOrdered },
+  { href: "/admin/layanan", label: "Layanan Jasa", icon: HeartHandshake },
   { href: "/admin/testimoni", label: "Testimoni & Kirim", icon: MessageSquareQuote },
   { href: "/admin/tampilan", label: "Tampilan Web", icon: Palette },
   { href: "/admin/akun", label: "Akun & Keamanan", icon: UserCog },
@@ -114,7 +116,7 @@ export function AdminSidebar({
       {/* Navigation Links */}
       <nav
         aria-label="Navigasi admin"
-        className="px-3.5 py-3 flex-1 space-y-1 overflow-y-auto no-scrollbar"
+        className="px-3.5 py-2.5 flex-1 space-y-0.5 overflow-y-auto no-scrollbar"
       >
         <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-muted">
           Menu Utama
@@ -129,7 +131,7 @@ export function AdminSidebar({
               href={link.href}
               onClick={() => setDrawerOpen(false)}
               className={cn(
-                "relative flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-semibold transition-all",
+                "relative flex items-center gap-2.5 rounded-xl px-3 py-1.5 text-[13px] font-semibold transition-all",
                 active
                   ? "bg-sage-soft text-forest-ink shadow-card"
                   : "text-ink hover:bg-sand hover:text-forest-ink"
@@ -147,7 +149,7 @@ export function AdminSidebar({
           );
         })}
 
-        <div className="pt-3 mt-3 border-t border-borderline/70 space-y-1">
+        <div className="pt-2.5 mt-2.5 border-t border-borderline/70 space-y-0.5">
           <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-muted">
             Tautan Cepat
           </p>
@@ -156,7 +158,7 @@ export function AdminSidebar({
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => setDrawerOpen(false)}
-            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-semibold text-muted hover:bg-sand hover:text-forest-ink transition-colors"
+            className="flex items-center gap-2.5 rounded-xl px-3 py-1.5 text-[13px] font-semibold text-muted hover:bg-sand hover:text-forest-ink transition-colors"
           >
             <ExternalLink className="w-4 h-4 shrink-0" />
             <span>Lihat Situs Publik</span>

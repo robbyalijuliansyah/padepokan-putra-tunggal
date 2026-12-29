@@ -6,6 +6,7 @@ import {
   getTopDestinationCities,
 } from "@/db/queries";
 import { requireAdminSession } from "@/lib/auth";
+import { formatServiceInterestSummary } from "@/lib/service-defaults";
 import { STATUS_LABEL } from "@/lib/utils";
 
 function csvCell(val: string | number | null | undefined): string {
@@ -55,6 +56,36 @@ export async function GET(request: Request) {
   lines.push(`CTA Tanya Satuan,${stats.ctaCounts.wa_single}`);
   lines.push(`CTA Keranjang Minat,${stats.ctaCounts.wa_cart}`);
   lines.push(`CTA Chatbot AI,${stats.ctaCounts.wa_chatbot}`);
+  lines.push(`CTA Layanan Jasa,${stats.ctaCounts.wa_service}`);
+
+  lines.push("");
+  lines.push("MINAT LAYANAN JASA (BREAKDOWN SERVICE INTEREST)");
+  lines.push("Jenis Layanan Jasa,Jumlah Permintaan");
+  lines.push(
+    [
+      csvCell("Jasa Pemeliharaan & Perawatan Ternak"),
+      csvCell(stats.serviceInterestCounts.perawatan),
+    ].join(",")
+  );
+  lines.push(
+    [
+      csvCell("Jasa Sembelih"),
+      csvCell(stats.serviceInterestCounts.sembelih),
+    ].join(",")
+  );
+  if (stats.serviceInterestCounts.other > 0) {
+    lines.push(
+      [csvCell("Layanan Lainnya"), csvCell(stats.serviceInterestCounts.other)].join(
+        ","
+      )
+    );
+  }
+  lines.push(
+    [
+      csvCell("Total Interaksi dengan Minat Jasa"),
+      csvCell(stats.serviceInterestCounts.totalWithService),
+    ].join(",")
+  );
 
   lines.push("");
   lines.push("TOP KOTA TUJUAN PENGIRIMAN");
@@ -84,7 +115,7 @@ export async function GET(request: Request) {
 
   lines.push("");
   lines.push("LOG AKTIVITAS KLIK WHATSAPP (TERBARU)");
-  lines.push("Waktu,Jenis CTA,Kode Domba,Nama Domba,Kota Tujuan");
+  lines.push("Waktu,Jenis CTA,Kode Domba,Nama Domba,Minat Jasa,Kota Tujuan");
   for (const log of logs) {
     lines.push(
       [
@@ -92,6 +123,7 @@ export async function GET(request: Request) {
         csvCell(log.actionType),
         csvCell(log.listingCode ?? ""),
         csvCell(log.listingTitle ?? "Umum"),
+        csvCell(formatServiceInterestSummary(log.serviceInterest)),
         csvCell(log.cityInput ?? ""),
       ].join(",")
     );

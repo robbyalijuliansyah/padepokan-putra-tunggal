@@ -139,11 +139,13 @@ export function MagneticLinkButton({
 
 const TICKER_ITEMS = [
   "Domba Priangan & Garut Pilihan",
+  "Jasa Pemeliharaan & Perawatan Ternak",
+  "Jasa Sembelih Domba Terjadwal",
   "Kandang Cipunagara, Subang",
   "Melayani Pengiriman Dalam & Luar Kota",
   "Pembayaran COD • Transfer Bank • DANA",
   "Breeding • Pembesaran • Aqiqah & Qurban",
-  "Konsultasi Harga Langsung via WhatsApp",
+  "Reservasi & Konsultasi Langsung via WhatsApp",
 ];
 
 /**

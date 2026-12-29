@@ -5,12 +5,15 @@ import {
   categories,
   ctaLogs,
   loginLogs,
+  services,
   sheepImages,
   sheepListings,
   siteSettings,
   testimonials,
   type Category,
+  type CtaActionType,
   type LoginLog,
+  type Service,
   type SheepImage,
   type SheepStatus,
   type Testimonial,
@@ -19,6 +22,10 @@ import {
   DEFAULT_SITE_SETTINGS,
   type PublicSiteSettings,
 } from "@/lib/site-defaults";
+import {
+  DEFAULT_SERVICES,
+  parseServiceInterestList,
+} from "@/lib/service-defaults";
 
 export interface PublicSheepCard {
   id: number;
@@ -320,7 +327,14 @@ export interface AdminDashboardStats {
     wa_single: number;
     wa_cart: number;
     wa_chatbot: number;
+    wa_service: number;
     total: number;
+  };
+  serviceInterestCounts: {
+    perawatan: number;
+    sembelih: number;
+    other: number;
+    totalWithService: number;
   };
   topListings: Array<{
     id: number;
@@ -335,12 +349,52 @@ export interface AdminDashboardStats {
 
 export interface RecentCtaLogItem {
   id: number;
-  actionType: "wa_single" | "wa_cart" | "wa_chatbot";
+  actionType: CtaActionType;
   cityInput: string | null;
+  serviceInterest: string | null;
   createdAt: Date;
   listingCode: string | null;
   listingTitle: string | null;
   listingSlug: string | null;
+}
+
+export async function getActiveServices(): Promise<Service[]> {
+  if (!isDatabaseConfigured()) return DEFAULT_SERVICES;
+
+  try {
+    const db = getDb();
+    const rows = await db
+      .select()
+      .from(services)
+      .where(eq(services.isActive, true))
+      .orderBy(asc(services.sortOrder), asc(services.id));
+
+    return rows.length > 0 ? rows : DEFAULT_SERVICES;
+  } catch (error) {
+    console.warn(
+      "getActiveServices fallback (jalankan npm run db:migrate-services jika tabel services belum dibuat):",
+      error instanceof Error ? error.message : error
+    );
+    return DEFAULT_SERVICES;
+  }
+}
+
+export async function getAllServices(): Promise<Service[]> {
+  if (!isDatabaseConfigured()) return DEFAULT_SERVICES;
+
+  try {
+    const db = getDb();
+    return await db
+      .select()
+      .from(services)
+      .orderBy(asc(services.sortOrder), asc(services.id));
+  } catch (error) {
+    console.warn(
+      "getAllServices fallback:",
+      error instanceof Error ? error.message : error
+    );
+    return DEFAULT_SERVICES;
+  }
 }
 
 export async function getSiteSettings(): Promise<PublicSiteSettings> {
@@ -391,6 +445,7 @@ export interface DailyCtaPoint {
   wa_single: number;
   wa_cart: number;
   wa_chatbot: number;
+  wa_service: number;
   total: number;
 }
 
@@ -415,6 +470,7 @@ export async function getCtaTrendLast7Days(
       wa_single: 0,
       wa_cart: 0,
       wa_chatbot: 0,
+      wa_service: 0,
       total: 0,
     };
     days.push(pt);
@@ -441,7 +497,9 @@ export async function getCtaTrendLast7Days(
       const key = new Date(row.createdAt).toISOString().slice(0, 10);
       const pt = keyMap.get(key);
       if (pt) {
-        pt[row.actionType] += 1;
+        if (row.actionType in pt) {
+          pt[row.actionType] += 1;
+        }
         pt.total += 1;
       }
     }
@@ -553,6 +611,7 @@ export async function getRecentCtaLogs(
         id: ctaLogs.id,
         actionType: ctaLogs.actionType,
         cityInput: ctaLogs.cityInput,
+        serviceInterest: ctaLogs.serviceInterest,
         createdAt: ctaLogs.createdAt,
         listingCode: sheepListings.code,
         listingTitle: sheepListings.title,
@@ -562,9 +621,29 @@ export async function getRecentCtaLogs(
       .leftJoin(sheepListings, eq(ctaLogs.listingId, sheepListings.id))
       .orderBy(desc(ctaLogs.createdAt))
       .limit(limit);
-  } catch (error) {
-    console.error("getRecentCtaLogs error:", error);
-    return [];
+  } catch {
+    // Fallback aman bila kolom service_interest belum dimigrasi di database
+    try {
+      const db = getDb();
+      const rows = await db
+        .select({
+          id: ctaLogs.id,
+          actionType: ctaLogs.actionType,
+          cityInput: ctaLogs.cityInput,
+          createdAt: ctaLogs.createdAt,
+          listingCode: sheepListings.code,
+          listingTitle: sheepListings.title,
+          listingSlug: sheepListings.slug,
+        })
+        .from(ctaLogs)
+        .leftJoin(sheepListings, eq(ctaLogs.listingId, sheepListings.id))
+        .orderBy(desc(ctaLogs.createdAt))
+        .limit(limit);
+      return rows.map((row) => ({ ...row, serviceInterest: null }));
+    } catch (error) {
+      console.error("getRecentCtaLogs error:", error);
+      return [];
+    }
   }
 }
 
@@ -637,7 +716,19 @@ export async function getAdminDashboardStats(
     bookedCount: 0,
     soldCount: 0,
     totalViews: 0,
-    ctaCounts: { wa_single: 0, wa_cart: 0, wa_chatbot: 0, total: 0 },
+    ctaCounts: {
+      wa_single: 0,
+      wa_cart: 0,
+      wa_chatbot: 0,
+      wa_service: 0,
+      total: 0,
+    },
+    serviceInterestCounts: {
+      perawatan: 0,
+      sembelih: 0,
+      other: 0,
+      totalWithService: 0,
+    },
     topListings: [],
   };
 
@@ -682,10 +773,53 @@ export async function getAdminDashboardStats(
     .where(ctaSinceIso ? sql`${ctaLogs.createdAt} >= ${ctaSinceIso}` : undefined)
     .groupBy(ctaLogs.actionType);
 
-  const ctaCounts = { wa_single: 0, wa_cart: 0, wa_chatbot: 0, total: 0 };
+  const ctaCounts = {
+    wa_single: 0,
+    wa_cart: 0,
+    wa_chatbot: 0,
+    wa_service: 0,
+    total: 0,
+  };
   for (const row of ctaRows) {
-    ctaCounts[row.actionType] = row.count;
+    if (row.actionType in ctaCounts) {
+      ctaCounts[row.actionType] = row.count;
+    }
     ctaCounts.total += row.count;
+  }
+
+  const serviceInterestCounts = {
+    perawatan: 0,
+    sembelih: 0,
+    other: 0,
+    totalWithService: 0,
+  };
+
+  try {
+    const serviceRows = await db
+      .select({
+        serviceInterest: ctaLogs.serviceInterest,
+      })
+      .from(ctaLogs)
+      .where(
+        and(
+          sql`${ctaLogs.serviceInterest} IS NOT NULL`,
+          sql`trim(${ctaLogs.serviceInterest}) <> ''`,
+          ctaSinceIso ? sql`${ctaLogs.createdAt} >= ${ctaSinceIso}` : undefined
+        )
+      );
+
+    for (const row of serviceRows) {
+      const tokens = parseServiceInterestList(row.serviceInterest);
+      if (tokens.length === 0) continue;
+      serviceInterestCounts.totalWithService += 1;
+      for (const token of tokens) {
+        if (token === "perawatan") serviceInterestCounts.perawatan += 1;
+        else if (token === "sembelih") serviceInterestCounts.sembelih += 1;
+        else serviceInterestCounts.other += 1;
+      }
+    }
+  } catch {
+    // Aman bila kolom service_interest belum dimigrasi
   }
 
   const topListings = await db
@@ -714,6 +848,7 @@ export async function getAdminDashboardStats(
     soldCount,
     totalViews,
     ctaCounts,
+    serviceInterestCounts,
     topListings,
   };
 }

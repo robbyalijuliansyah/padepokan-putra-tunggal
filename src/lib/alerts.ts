@@ -92,6 +92,32 @@ export async function confirmLogoutDialog(): Promise<boolean> {
   return result.isConfirmed;
 }
 
+export async function showConfirmAlert(options: {
+  title: string;
+  text?: string;
+  confirmButtonText?: string;
+  cancelButtonText?: string;
+}): Promise<boolean> {
+  const theme = getThemeColors();
+  const result = await Swal.fire({
+    icon: "warning",
+    title: options.title,
+    text: options.text,
+    showCancelButton: true,
+    confirmButtonText: options.confirmButtonText ?? "Ya, Lanjutkan",
+    cancelButtonText: options.cancelButtonText ?? "Batal",
+    reverseButtons: true,
+    ...theme,
+    confirmButtonColor: theme.denyButtonColor,
+    customClass: {
+      popup: "rounded-2xl border border-borderline",
+      confirmButton: "rounded-full px-5 py-2.5 text-sm font-semibold",
+      cancelButton: "rounded-full px-5 py-2.5 text-sm font-semibold",
+    },
+  });
+  return result.isConfirmed;
+}
+
 export async function confirmDeleteListingDialog(
   title: string,
   code: string

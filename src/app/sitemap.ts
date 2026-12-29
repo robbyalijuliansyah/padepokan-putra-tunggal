@@ -17,6 +17,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     },
     {
+      url: `${SITE_CONFIG.siteUrl}/layanan`,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
       url: `${SITE_CONFIG.siteUrl}/tentang`,
       changeFrequency: "monthly",
       priority: 0.7,

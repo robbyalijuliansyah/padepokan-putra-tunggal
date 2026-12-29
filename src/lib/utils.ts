@@ -1,6 +1,7 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { SITE_CONFIG } from "./env";
+import { formatServiceInterestSummary } from "./service-defaults";
 import type { SheepStatus } from "@/db/schema";
 
 export function cn(...inputs: ClassValue[]) {
@@ -38,12 +39,20 @@ export function buildWhatsAppUrl(message: string): string {
   return `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encoded}`;
 }
 
-export function buildSingleSheepWaMessage(item: {
-  code: string;
-  title: string;
-  weightKg: string | number;
-  slug: string;
-}): string {
+export function buildSingleSheepWaMessage(
+  item: {
+    code: string;
+    title: string;
+    weightKg: string | number;
+    slug: string;
+  },
+  serviceInterests?: string[]
+): string {
+  const serviceSummary =
+    serviceInterests && serviceInterests.length > 0
+      ? formatServiceInterestSummary(serviceInterests.join(","))
+      : "";
+
   return [
     "Assalamu'alaikum Admin Padepokan Putra Tunggal,",
     "",
@@ -52,8 +61,13 @@ export function buildSingleSheepWaMessage(item: {
     `- Nama: ${item.title}`,
     `- Bobot: ${formatWeight(item.weightKg)}`,
     `- Tautan: ${SITE_CONFIG.siteUrl}/katalog/${item.slug}`,
+    ...(serviceSummary
+      ? ["", `Layanan jasa tambahan diminati: ${serviceSummary}`]
+      : []),
     "",
-    "Mohon info harga dan opsi pengirimannya. Terima kasih.",
+    serviceSummary
+      ? "Mohon info harga domba, rincian biaya layanan jasa, jadwal, dan opsi pengirimannya. Terima kasih."
+      : "Mohon info harga dan opsi pengirimannya. Terima kasih.",
   ].join("\n");
 }
 
@@ -64,12 +78,17 @@ export function buildCartWaMessage(
     weightKg: string | number;
     slug: string;
   }>,
-  city?: string
+  city?: string,
+  serviceInterests?: string[]
 ): string {
   const lines = items.map(
     (item, idx) =>
       `${idx + 1}. [${item.code}] ${item.title} (${formatWeight(item.weightKg)})`
   );
+  const serviceSummary =
+    serviceInterests && serviceInterests.length > 0
+      ? formatServiceInterestSummary(serviceInterests.join(","))
+      : "";
 
   return [
     "Assalamu'alaikum Admin Padepokan Putra Tunggal,",
@@ -80,7 +99,23 @@ export function buildCartWaMessage(
     city && city.trim().length > 0
       ? `Kota tujuan pengiriman: ${city.trim()}`
       : "Kota tujuan pengiriman: (belum diisi)",
+    ...(serviceSummary
+      ? [`Layanan jasa tambahan diminati: ${serviceSummary}`]
+      : []),
     "",
-    "Mohon info ketersediaan, harga, serta estimasi ongkos kirim. Terima kasih.",
+    serviceSummary
+      ? "Mohon info ketersediaan, harga domba, estimasi ongkos kirim, serta konfirmasi biaya & jadwal layanan jasa tersebut. Terima kasih."
+      : "Mohon info ketersediaan, harga, serta estimasi ongkos kirim. Terima kasih.",
+  ].join("\n");
+}
+
+export function buildServiceWaMessage(serviceTitle: string, note?: string): string {
+  return [
+    "Assalamu'alaikum Admin Padepokan Putra Tunggal,",
+    "",
+    `Saya ingin berkonsultasi dan menjadwalkan layanan: ${serviceTitle}.`,
+    ...(note && note.trim().length > 0 ? [`Catatan tambahan: ${note.trim()}`] : []),
+    "",
+    "Mohon informasi rincian biaya, jadwal, serta teknis pelaksanaannya. Terima kasih.",
   ].join("\n");
 }

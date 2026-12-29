@@ -44,6 +44,7 @@ export function AdminCharts({
     { name: "Tanya Satuan", jumlah: stats.ctaCounts.wa_single },
     { name: "Keranjang Minat", jumlah: stats.ctaCounts.wa_cart },
     { name: "Chatbot", jumlah: stats.ctaCounts.wa_chatbot },
+    { name: "Layanan Jasa", jumlah: stats.ctaCounts.wa_service },
   ];
 
   const topSheepData = stats.topListings.map((row) => ({
@@ -151,8 +152,8 @@ export function AdminCharts({
           Klik CTA Berdasarkan Kanal
         </h2>
         <p className="text-xs text-muted mb-4">
-          Perbandingan asal klik WhatsApp dari halaman detail, keranjang, dan
-          chatbot.
+          Perbandingan asal klik WhatsApp dari detail domba, keranjang, chatbot,
+          dan halaman layanan jasa.
         </p>
         <div className="h-60 w-full">
           <ResponsiveContainer width="100%" height="100%">

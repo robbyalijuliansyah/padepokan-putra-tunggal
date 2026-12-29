@@ -33,7 +33,7 @@ export const DEFAULT_SITE_SETTINGS: PublicSiteSettings = {
   heroBadge: SITE_CONFIG.shortLocation,
   heroTitle: "Ternak Domba Pilihan dari Kandang Padepokan Putra Tunggal",
   heroSubtitle:
-    "Katalog stok siap pilih untuk kebutuhan breeding, pejantan, pembesaran, hingga paket aqiqah dan qurban. Tanya harga dan jadwalkan pengiriman luar kota langsung via WhatsApp.",
+    "Katalog produk ternak domba (breeding, pejantan, pembesaran, aqiqah & qurban) sekaligus layanan Jasa Pemeliharaan/Perawatan Ternak dan Jasa Sembelih dengan reservasi langsung via WhatsApp.",
   heroCtaText: "Lihat Katalog",
   whatsappNumber: SITE_CONFIG.whatsappNumber,
   whatsappDisplay: SITE_CONFIG.whatsappDisplay,
@@ -42,9 +42,9 @@ export const DEFAULT_SITE_SETTINGS: PublicSiteSettings = {
   mapsUrl: "https://maps.app.goo.gl/dFiswgLHCCCAozUK9",
   mapsEmbedUrl:
     "https://maps.google.com/maps?q=-6.5009434,107.8347862&z=16&output=embed",
-  footerTagline: `Peternakan domba milik ${SITE_CONFIG.ownerName} di Cipunagara, Subang. Melayani breeding, pejantan, pembesaran, serta paket aqiqah dan qurban.`,
+  footerTagline: `Peternakan domba milik ${SITE_CONFIG.ownerName} di Cipunagara, Subang. Melayani penjualan ternak domba serta Jasa Pemeliharaan/Perawatan Ternak dan Jasa Sembelih via reservasi WhatsApp.`,
   seoKeywords:
-    "ternak domba subang, jual domba cipunagara, domba priangan subang, padepokan putra tunggal, domba breeding pejantan, bakalan pembesaran domba, paket aqiqah subang, domba qurban subang, kirim domba banten",
+    "ternak domba subang, jual domba cipunagara, domba priangan subang, padepokan putra tunggal, domba breeding pejantan, bakalan pembesaran domba, paket aqiqah subang, domba qurban subang, kirim domba banten, jasa pemeliharaan domba subang, jasa perawatan ternak cipunagara, jasa sembelih domba subang, reservasi domba subang",
   gscVerification: process.env.NEXT_PUBLIC_GSC_VERIFICATION ?? null,
   instagramUrl: null,
   tiktokUrl: null,

@@ -25,6 +25,14 @@ interface ChatMessage {
 
 const QUICK_PROMPTS = [
   { label: "Stok Tersedia", prompt: "Domba apa saja yang tersedia saat ini?" },
+  {
+    label: "Jasa Perawatan",
+    prompt: "Bagaimana layanan Jasa Pemeliharaan & Perawatan Ternak domba?",
+  },
+  {
+    label: "Jasa Sembelih",
+    prompt: "Apakah tersedia Jasa Sembelih domba dan bagaimana cara menjadwalkannya?",
+  },
   { label: "Cari Pejantan", prompt: "Ada rekomendasi domba pejantan untuk breeding?" },
   { label: "Kirim Luar Kota", prompt: "Apakah bisa kirim domba ke luar kota?" },
   { label: "Opsi Pembayaran", prompt: "Bagaimana metode pembayaran dan DP?" },
@@ -34,7 +42,7 @@ const QUICK_PROMPTS = [
 const INITIAL_MESSAGE: ChatMessage = {
   id: "welcome",
   sender: "bot",
-  text: "Assalamu'alaikum! Saya Asisten AI Padepokan Putra Tunggal. Tanyakan stok domba tersedia, rekomendasi pejantan/pembesaran/aqiqah, pengiriman luar kota, atau lokasi kandang.",
+  text: "Assalamu'alaikum! Saya Asisten AI Padepokan Putra Tunggal. Tanyakan stok domba tersedia, Jasa Pemeliharaan/Perawatan Ternak, Jasa Sembelih, pengiriman luar kota, atau lokasi kandang.",
 };
 
 export function ChatbotWidget() {

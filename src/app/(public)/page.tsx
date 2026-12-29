@@ -1,7 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, MapPin, ShieldCheck, Sparkles, Truck } from "lucide-react";
 import {
+  ArrowRight,
+  HeartHandshake,
+  MapPin,
+  Package,
+  Scissors,
+  ShieldCheck,
+  Sparkles,
+  Truck,
+} from "lucide-react";
+import {
+  getActiveServices,
   getCategoriesWithCounts,
   getPublicSheepList,
   getPublishedTestimonials,
@@ -14,7 +24,10 @@ import {
   SwarmSplitText,
 } from "@/components/public/AnimatedEffects";
 import { GoogleMapEmbed } from "@/components/public/GoogleMapEmbed";
-import { JsonLd } from "@/components/public/JsonLd";
+import {
+  buildLocalBusinessWithServicesSchema,
+  JsonLd,
+} from "@/components/public/JsonLd";
 import {
   BlurReveal,
   HeroStagger,
@@ -28,12 +41,14 @@ import { SITE_CONFIG } from "@/lib/env";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [settings, categories, featuredSheep, testimonials] = await Promise.all([
-    getSiteSettings(),
-    getCategoriesWithCounts(),
-    getPublicSheepList({ featuredOnly: true, limit: 12 }),
-    getPublishedTestimonials(3),
-  ]);
+  const [settings, categories, featuredSheep, testimonials, activeServices] =
+    await Promise.all([
+      getSiteSettings(),
+      getCategoriesWithCounts(),
+      getPublicSheepList({ featuredOnly: true, limit: 12 }),
+      getPublishedTestimonials(3),
+      getActiveServices(),
+    ]);
 
   const displaySheep =
     featuredSheep.length >= 4
@@ -42,33 +57,11 @@ export default async function HomePage() {
 
   const totalStok = categories.reduce((acc, c) => acc + c.listingCount, 0);
 
-  const localBusinessSchema = {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    name: settings.brandName,
-    description: settings.heroSubtitle,
-    url: SITE_CONFIG.siteUrl,
-    telephone: `+${settings.whatsappNumber.replace(/\D/g, "")}`,
-    email: settings.contactEmail,
-    image: settings.bannerUrl.startsWith("http")
-      ? settings.bannerUrl
-      : `${SITE_CONFIG.siteUrl}${settings.bannerUrl}`,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "Dusun Tongtolokan RT/RW 011/006, Desa Manyingsal",
-      addressLocality: "Cipunagara, Subang",
-      addressRegion: "Jawa Barat",
-      postalCode: "41257",
-      addressCountry: "ID",
-    },
-    geo: {
-      "@type": "GeoCoordinates",
-      latitude: -6.5009434,
-      longitude: 107.8347862,
-    },
-    hasMap: settings.mapsUrl,
-    areaServed: ["Subang", "Jawa Barat", "Banten"],
-  };
+  const localBusinessSchema = buildLocalBusinessWithServicesSchema({
+    settings,
+    siteUrl: SITE_CONFIG.siteUrl,
+    services: activeServices,
+  });
 
   return (
     <div className="pb-6">
@@ -102,8 +95,12 @@ export default async function HomePage() {
               />
 
               <HeroStaggerItem>
-                <p className="text-sm sm:text-base text-white/80 leading-relaxed max-w-xl">
+                <p className="text-sm sm:text-base text-white/85 leading-relaxed max-w-xl">
                   {settings.heroSubtitle}
+                </p>
+                <p className="text-xs sm:text-sm text-gold/95 font-medium mt-2 max-w-xl">
+                  Produk Ternak Domba + Layanan Jasa Pemeliharaan/Perawatan &amp;
+                  Jasa Sembelih via reservasi WhatsApp.
                 </p>
               </HeroStaggerItem>
 
@@ -118,10 +115,10 @@ export default async function HomePage() {
                   </MagneticLinkButton>
 
                   <MagneticLinkButton
-                    href="/tentang"
-                    className="border border-white/30 bg-white/5 px-6 py-3 text-sm font-semibold text-white hover:bg-white/15 backdrop-blur-sm"
+                    href="/layanan"
+                    className="border border-white/30 bg-white/10 px-5 py-3 text-sm font-semibold text-white hover:bg-white/20 backdrop-blur-sm"
                   >
-                    <span>Info Pengiriman</span>
+                    <span>Layanan Jasa</span>
                   </MagneticLinkButton>
                 </div>
               </HeroStaggerItem>
@@ -130,22 +127,24 @@ export default async function HomePage() {
                 <div className="grid grid-cols-3 gap-3 pt-3 max-w-md border-t border-white/15">
                   <div>
                     <p className="text-lg sm:text-xl font-bold text-gold tabular-nums">
-                      {categories.length || 3}
+                      {totalStok}+
                     </p>
-                    <p className="text-[11px] text-white/75">Kategori Pilihan</p>
+                    <p className="text-[11px] text-white/75">Stok Domba Terdata</p>
                   </div>
                   <div>
                     <p className="text-lg sm:text-xl font-bold text-gold tabular-nums">
-                      {totalStok}+
+                      {activeServices.length}
                     </p>
-                    <p className="text-[11px] text-white/75">Stok Terdata</p>
+                    <p className="text-[11px] text-white/75">
+                      Layanan Jasa Aktif
+                    </p>
                   </div>
                   <div>
                     <p className="text-lg sm:text-xl font-bold text-gold">
-                      Luar Kota
+                      Reservasi WA
                     </p>
                     <p className="text-[11px] text-white/75">
-                      Bisa Kirim Dalam &amp; Luar Kota
+                      Kirim Dalam &amp; Luar Kota
                     </p>
                   </div>
                 </div>
@@ -182,6 +181,101 @@ export default async function HomePage() {
 
       {/* Running Highlight Ticker */}
       <FarmTicker />
+
+      {/* Dua Pilar Layanan: Produk Ternak Domba & Layanan Jasa */}
+      <BlurReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 sm:mt-10 relative z-10">
+        <div className="rounded-2xl border border-borderline bg-surface p-5 sm:p-7 shadow-card space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-widest text-gold mb-1">
+                Dua Pilar Padepokan Putra Tunggal
+              </p>
+              <h2 className="font-display text-2xl sm:text-3xl text-forest-ink tracking-tight">
+                Produk Ternak Domba &amp; Layanan Jasa
+              </h2>
+              <p className="text-xs sm:text-sm text-muted mt-1 max-w-2xl">
+                Dirancang dengan katalog digital dan reservasi WhatsApp-first
+                untuk menjawab kebutuhan produk domba sekaligus layanan jasa
+                pendamping tanpa checkout otomatis.
+              </p>
+            </div>
+            <Link
+              href="/layanan"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest-ink hover:underline self-start sm:self-auto shrink-0"
+            >
+              Selengkapnya tentang Jasa
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* Pilar 1: Produk Ternak Domba */}
+            <Link
+              href="/katalog"
+              className="group rounded-2xl border border-borderline bg-sand/35 p-5 flex flex-col justify-between gap-4 hover:border-forest/45 hover:bg-sage-soft/45 transition-all"
+            >
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="w-10 h-10 rounded-xl bg-forest text-white inline-flex items-center justify-center">
+                    <Package className="w-5 h-5" />
+                  </span>
+                  <span className="rounded-full bg-sage-soft px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-forest-ink">
+                    Produk
+                  </span>
+                </div>
+                <h3 className="text-base font-bold text-ink group-hover:text-forest-ink transition-colors">
+                  Katalog Produk Ternak Domba
+                </h3>
+                <p className="text-xs text-muted leading-relaxed">
+                  Pilihan domba untuk breeding/pejantan, pembesaran bakalan,
+                  serta kebutuhan aqiqah dan qurban dengan spesifikasi transparan.
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-forest-ink">
+                Jelajahi Katalog ({totalStok}+ stok)
+                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+              </span>
+            </Link>
+
+            {/* Pilar 2: Layanan Jasa Dinamis (Pemeliharaan/Perawatan & Sembelih) */}
+            {activeServices.slice(0, 2).map((svc) => {
+              const isSembelih = svc.serviceType
+                .toLowerCase()
+                .includes("sembelih");
+              const Icon = isSembelih ? Scissors : HeartHandshake;
+
+              return (
+                <Link
+                  key={svc.id}
+                  href={`/layanan#${svc.slug}`}
+                  className="group rounded-2xl border border-borderline bg-sand/35 p-5 flex flex-col justify-between gap-4 hover:border-gold/60 hover:bg-sage-soft/45 transition-all"
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="w-10 h-10 rounded-xl bg-sage-soft text-forest-ink inline-flex items-center justify-center border border-forest/15">
+                        <Icon className="w-5 h-5" />
+                      </span>
+                      <span className="rounded-full bg-gold/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gold">
+                        Layanan Jasa
+                      </span>
+                    </div>
+                    <h3 className="text-base font-bold text-ink group-hover:text-forest-ink transition-colors">
+                      {svc.title}
+                    </h3>
+                    <p className="text-xs text-muted leading-relaxed">
+                      {svc.shortDescription}
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-forest-ink">
+                    Jadwalkan &amp; Tanya via WA
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </BlurReveal>
 
       {/* Main Rounded Catalog Preview Container */}
       <BlurReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 sm:mt-10 relative z-10">

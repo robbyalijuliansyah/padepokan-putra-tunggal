@@ -1,8 +1,15 @@
 import { config } from "dotenv";
 import { eq } from "drizzle-orm";
 import { getDb } from "./index";
-import { categories, sheepImages, sheepListings, users } from "./schema";
+import {
+  categories,
+  services,
+  sheepImages,
+  sheepListings,
+  users,
+} from "./schema";
 import { hashPassword } from "../lib/password";
+import { DEFAULT_SERVICES } from "../lib/service-defaults";
 
 config({ path: ".env.local" });
 config({ path: ".env" });
@@ -182,6 +189,23 @@ async function seed() {
         });
       }
     }
+  }
+
+  console.log("4. Menyiapkan 2 layanan jasa faktual (idempoten)...");
+  for (const svc of DEFAULT_SERVICES) {
+    await db
+      .insert(services)
+      .values({
+        title: svc.title,
+        slug: svc.slug,
+        serviceType: svc.serviceType,
+        shortDescription: svc.shortDescription,
+        description: svc.description,
+        processNote: svc.processNote,
+        isActive: svc.isActive,
+        sortOrder: svc.sortOrder,
+      })
+      .onConflictDoNothing({ target: services.slug });
   }
 
   console.log("Seed selesai dengan aman.");
