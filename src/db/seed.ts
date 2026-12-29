@@ -93,6 +93,7 @@ async function seed() {
         "Pejantan Domba Priangan #01 bobot 42,5 kg siap breeding di Padepokan Putra Tunggal, Cipunagara, Subang.",
       isFeatured: true,
       isSampleData: true,
+      imageUrl: "/images/sheep/pejantan-priangan-01.jpg",
     },
     {
       categoryId: pembesaranId,
@@ -111,6 +112,7 @@ async function seed() {
         "Bakalan jantan Domba Garut Cross #02 bobot 26 kg siap pembesaran di Padepokan Putra Tunggal, Subang.",
       isFeatured: true,
       isSampleData: true,
+      imageUrl: "/images/sheep/bakalan-garut-cross-02.jpg",
     },
     {
       categoryId: aqiqahId,
@@ -129,6 +131,7 @@ async function seed() {
         "Domba siap aqiqah Grade A #03 bobot 31,5 kg — status dipesan DP di Padepokan Putra Tunggal, Subang.",
       isFeatured: true,
       isSampleData: true,
+      imageUrl: "/images/sheep/domba-aqiqah-lokal-03.jpg",
     },
     {
       categoryId: breedingId,
@@ -147,10 +150,11 @@ async function seed() {
         "Arsip penjualan indukan Domba Priangan #04 Padepokan Putra Tunggal, Cipunagara, Subang.",
       isFeatured: false,
       isSampleData: true,
+      imageUrl: "/images/sheep/indukan-priangan-04.jpg",
     },
   ];
 
-  for (const item of sampleListings) {
+  for (const { imageUrl, ...item } of sampleListings) {
     await db
       .insert(sheepListings)
       .values(item)
@@ -172,7 +176,7 @@ async function seed() {
       if (existingImages.length === 0) {
         await db.insert(sheepImages).values({
           listingId: row.id,
-          imageUrl: "/images/banner.png",
+          imageUrl,
           altText: `${item.title} — Padepokan Putra Tunggal Subang`,
           sortOrder: 0,
         });
