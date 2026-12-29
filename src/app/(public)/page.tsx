@@ -4,6 +4,7 @@ import { ArrowRight, MapPin, ShieldCheck, Sparkles, Truck } from "lucide-react";
 import {
   getCategoriesWithCounts,
   getPublicSheepList,
+  getPublishedTestimonials,
   getSiteSettings,
 } from "@/db/queries";
 import {
@@ -21,15 +22,17 @@ import {
 } from "@/components/public/MotionPrimitives";
 import { SheepCarousel } from "@/components/public/SheepCarousel";
 import { SwarmField } from "@/components/public/SwarmField";
+import { TestimonialsSection } from "@/components/public/TestimonialsSection";
 import { SITE_CONFIG } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [settings, categories, featuredSheep] = await Promise.all([
+  const [settings, categories, featuredSheep, testimonials] = await Promise.all([
     getSiteSettings(),
     getCategoriesWithCounts(),
     getPublicSheepList({ featuredOnly: true, limit: 12 }),
+    getPublishedTestimonials(3),
   ]);
 
   const displaySheep =
@@ -296,6 +299,13 @@ export default async function HomePage() {
           </div>
         </div>
       </BlurReveal>
+
+      {/* Testimoni & Bukti Pengiriman */}
+      {testimonials.length > 0 && (
+        <BlurReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
+          <TestimonialsSection items={testimonials} />
+        </BlurReveal>
+      )}
 
       {/* Google Maps Section */}
       <BlurReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">

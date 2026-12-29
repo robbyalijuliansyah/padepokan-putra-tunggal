@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb, isDatabaseConfigured } from "@/db";
-import { users } from "@/db/schema";
+import { loginLogs, users } from "@/db/schema";
 import { setAdminSessionCookie } from "@/lib/auth";
 import { verifyPassword } from "@/lib/password";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
@@ -50,12 +50,34 @@ export async function POST(request: Request) {
       .where(eq(users.email, parsed.data.email.toLowerCase()))
       .limit(1);
 
+    const userAgent = (request.headers.get("user-agent") ?? "").slice(0, 240);
+
     if (!user || !verifyPassword(parsed.data.password, user.passwordHash)) {
+      await db
+        .insert(loginLogs)
+        .values({
+          email: parsed.data.email.toLowerCase(),
+          success: false,
+          ipAddress: ip.slice(0, 80),
+          userAgent,
+        })
+        .catch(() => {});
+
       return NextResponse.json(
         { error: "Email atau password salah." },
         { status: 401 }
       );
     }
+
+    await db
+      .insert(loginLogs)
+      .values({
+        email: user.email,
+        success: true,
+        ipAddress: ip.slice(0, 80),
+        userAgent,
+      })
+      .catch(() => {});
 
     await setAdminSessionCookie({
       id: user.id,

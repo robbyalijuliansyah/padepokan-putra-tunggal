@@ -21,6 +21,8 @@ export interface PublicSiteSettings {
   instagramUrl: string | null;
   tiktokUrl: string | null;
   facebookUrl: string | null;
+  targetMonthlyViews: number;
+  targetMonthlyCta: number;
 }
 
 export const DEFAULT_SITE_SETTINGS: PublicSiteSettings = {
@@ -47,4 +49,6 @@ export const DEFAULT_SITE_SETTINGS: PublicSiteSettings = {
   instagramUrl: null,
   tiktokUrl: null,
   facebookUrl: null,
+  targetMonthlyViews: 200,
+  targetMonthlyCta: 30,
 };

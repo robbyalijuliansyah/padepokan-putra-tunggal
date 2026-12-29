@@ -4,12 +4,16 @@ import { SAMPLE_CATEGORIES, SAMPLE_SHEEP_DETAILS } from "./sample-data";
 import {
   categories,
   ctaLogs,
+  loginLogs,
   sheepImages,
   sheepListings,
   siteSettings,
+  testimonials,
   type Category,
+  type LoginLog,
   type SheepImage,
   type SheepStatus,
+  type Testimonial,
 } from "./schema";
 import {
   DEFAULT_SITE_SETTINGS,
@@ -47,6 +51,8 @@ export interface PublicSheepDetail extends PublicSheepCard {
 export interface CatalogFilters {
   categorySlug?: string;
   status?: SheepStatus;
+  gender?: string;
+  sort?: "terbaru" | "bobot_desc" | "bobot_asc";
   query?: string;
   featuredOnly?: boolean;
   limit?: number;
@@ -90,6 +96,9 @@ export async function getPublicSheepList(
     if (filters.status) {
       list = list.filter((i) => i.status === filters.status);
     }
+    if (filters.gender) {
+      list = list.filter((i) => i.gender === filters.gender);
+    }
     if (filters.featuredOnly) {
       list = list.filter((i) => i.isFeatured);
     }
@@ -101,6 +110,11 @@ export async function getPublicSheepList(
           i.code.toLowerCase().includes(q) ||
           i.breed.toLowerCase().includes(q)
       );
+    }
+    if (filters.sort === "bobot_desc") {
+      list.sort((a, b) => Number(b.weightKg) - Number(a.weightKg));
+    } else if (filters.sort === "bobot_asc") {
+      list.sort((a, b) => Number(a.weightKg) - Number(b.weightKg));
     }
     return list.slice(0, filters.limit ?? 60);
   }
@@ -117,6 +131,10 @@ export async function getPublicSheepList(
       conditions.push(eq(sheepListings.status, filters.status));
     }
 
+    if (filters.gender) {
+      conditions.push(eq(sheepListings.gender, filters.gender));
+    }
+
     if (filters.featuredOnly) {
       conditions.push(eq(sheepListings.isFeatured, true));
     }
@@ -131,6 +149,16 @@ export async function getPublicSheepList(
         )
       );
     }
+
+    const orderClauses =
+      filters.sort === "bobot_desc"
+        ? [desc(sql`${sheepListings.weightKg}::numeric`), desc(sheepListings.updatedAt)]
+        : filters.sort === "bobot_asc"
+          ? [asc(sql`${sheepListings.weightKg}::numeric`), desc(sheepListings.updatedAt)]
+          : [
+              sql`CASE ${sheepListings.status} WHEN 'available' THEN 1 WHEN 'booked' THEN 2 ELSE 3 END`,
+              desc(sheepListings.updatedAt),
+            ];
 
     const baseQuery = db
       .select({
@@ -153,10 +181,7 @@ export async function getPublicSheepList(
       .from(sheepListings)
       .innerJoin(categories, eq(sheepListings.categoryId, categories.id))
       .where(conditions.length > 0 ? and(...conditions) : undefined)
-      .orderBy(
-        sql`CASE ${sheepListings.status} WHEN 'available' THEN 1 WHEN 'booked' THEN 2 ELSE 3 END`,
-        desc(sheepListings.updatedAt)
-      )
+      .orderBy(...orderClauses)
       .limit(filters.limit ?? 60);
 
     const listings = await baseQuery;
@@ -352,6 +377,8 @@ export async function getSiteSettings(): Promise<PublicSiteSettings> {
       instagramUrl: row.instagramUrl,
       tiktokUrl: row.tiktokUrl,
       facebookUrl: row.facebookUrl,
+      targetMonthlyViews: row.targetMonthlyViews ?? 200,
+      targetMonthlyCta: row.targetMonthlyCta ?? 30,
     };
   } catch (error) {
     console.error("getSiteSettings error:", error);
@@ -367,11 +394,14 @@ export interface DailyCtaPoint {
   total: number;
 }
 
-export async function getCtaTrendLast7Days(): Promise<DailyCtaPoint[]> {
+export async function getCtaTrendLast7Days(
+  daysCount = 7
+): Promise<DailyCtaPoint[]> {
+  const safeDays = daysCount === 30 ? 30 : 7;
   const days: DailyCtaPoint[] = [];
   const keyMap = new Map<string, DailyCtaPoint>();
 
-  for (let i = 6; i >= 0; i -= 1) {
+  for (let i = safeDays - 1; i >= 0; i -= 1) {
     const d = new Date();
     d.setHours(0, 0, 0, 0);
     d.setDate(d.getDate() - i);
@@ -397,7 +427,7 @@ export async function getCtaTrendLast7Days(): Promise<DailyCtaPoint[]> {
     const db = getDb();
     const start = new Date();
     start.setHours(0, 0, 0, 0);
-    start.setDate(start.getDate() - 6);
+    start.setDate(start.getDate() - (safeDays - 1));
 
     const rows = await db
       .select({
@@ -419,6 +449,95 @@ export async function getCtaTrendLast7Days(): Promise<DailyCtaPoint[]> {
   } catch (error) {
     console.error("getCtaTrendLast7Days error:", error);
     return days;
+  }
+}
+
+export interface CityStatPoint {
+  city: string;
+  count: number;
+}
+
+export async function getTopDestinationCities(
+  days?: number,
+  limit = 6
+): Promise<CityStatPoint[]> {
+  if (!isDatabaseConfigured()) return [];
+
+  try {
+    const db = getDb();
+    const conditions = [
+      sql`${ctaLogs.cityInput} IS NOT NULL`,
+      sql`trim(${ctaLogs.cityInput}) <> ''`,
+    ];
+    if (days && days > 0) {
+      const start = new Date();
+      start.setDate(start.getDate() - days);
+      conditions.push(sql`${ctaLogs.createdAt} >= ${start.toISOString()}`);
+    }
+
+    const rows = await db
+      .select({
+        city: sql<string>`trim(${ctaLogs.cityInput})`,
+        count: sql<number>`count(*)::int`,
+      })
+      .from(ctaLogs)
+      .where(and(...conditions))
+      .groupBy(sql`trim(${ctaLogs.cityInput})`)
+      .orderBy(desc(sql`count(*)`))
+      .limit(limit);
+
+    return rows;
+  } catch (error) {
+    console.error("getTopDestinationCities error:", error);
+    return [];
+  }
+}
+
+export async function getPublishedTestimonials(
+  limit = 6
+): Promise<Testimonial[]> {
+  if (!isDatabaseConfigured()) return [];
+  try {
+    const db = getDb();
+    return await db
+      .select()
+      .from(testimonials)
+      .where(eq(testimonials.isPublished, true))
+      .orderBy(desc(testimonials.createdAt))
+      .limit(limit);
+  } catch (error) {
+    console.error("getPublishedTestimonials error:", error);
+    return [];
+  }
+}
+
+export async function getAllTestimonials(): Promise<Testimonial[]> {
+  if (!isDatabaseConfigured()) return [];
+  try {
+    const db = getDb();
+    return await db
+      .select()
+      .from(testimonials)
+      .orderBy(desc(testimonials.createdAt))
+      .limit(100);
+  } catch (error) {
+    console.error("getAllTestimonials error:", error);
+    return [];
+  }
+}
+
+export async function getRecentLoginLogs(limit = 15): Promise<LoginLog[]> {
+  if (!isDatabaseConfigured()) return [];
+  try {
+    const db = getDb();
+    return await db
+      .select()
+      .from(loginLogs)
+      .orderBy(desc(loginLogs.createdAt))
+      .limit(limit);
+  } catch (error) {
+    console.error("getRecentLoginLogs error:", error);
+    return [];
   }
 }
 
@@ -509,7 +628,9 @@ export async function getAdminSheepList(): Promise<PublicSheepDetail[]> {
   });
 }
 
-export async function getAdminDashboardStats(): Promise<AdminDashboardStats> {
+export async function getAdminDashboardStats(
+  days?: number
+): Promise<AdminDashboardStats> {
   const emptyStats: AdminDashboardStats = {
     totalListings: 0,
     availableCount: 0,
@@ -545,12 +666,20 @@ export async function getAdminDashboardStats(): Promise<AdminDashboardStats> {
     if (row.status === "sold") soldCount = row.count;
   }
 
+  let ctaSinceIso: string | null = null;
+  if (days && days > 0) {
+    const start = new Date();
+    start.setDate(start.getDate() - days);
+    ctaSinceIso = start.toISOString();
+  }
+
   const ctaRows = await db
     .select({
       actionType: ctaLogs.actionType,
       count: sql<number>`count(*)::int`,
     })
     .from(ctaLogs)
+    .where(ctaSinceIso ? sql`${ctaLogs.createdAt} >= ${ctaSinceIso}` : undefined)
     .groupBy(ctaLogs.actionType);
 
   const ctaCounts = { wa_single: 0, wa_cart: 0, wa_chatbot: 0, total: 0 };

@@ -16,6 +16,21 @@ export const safeHttpUrlSchema = z
     }
   }, "URL hanya boleh menggunakan protokol https:// atau http://.");
 
+export const safeAssetUrlSchema = z
+  .string()
+  .trim()
+  .refine((val) => {
+    if (val.startsWith("/images/") || val.startsWith("/api/media/")) {
+      return !val.includes("..");
+    }
+    try {
+      const parsed = new URL(val);
+      return parsed.protocol === "https:" || parsed.protocol === "http:";
+    } catch {
+      return false;
+    }
+  }, "URL gambar/logo harus berupa https://, http://, atau hasil upload resmi.");
+
 export const loginSchema = z.object({
   email: z.string().trim().email("Email tidak valid.").max(160),
   password: z.string().min(6, "Password minimal 6 karakter.").max(128),
@@ -30,6 +45,8 @@ export const ctaLogPayloadSchema = z.object({
 export const catalogQuerySchema = z.object({
   kategori: z.string().trim().max(120).optional(),
   status: sheepStatusSchema.optional(),
+  kelamin: z.enum(["Jantan", "Betina", "Campuran"]).optional(),
+  urut: z.enum(["terbaru", "bobot_desc", "bobot_asc"]).optional(),
   q: z.string().trim().max(100).optional(),
 });
 
@@ -66,11 +83,12 @@ export const createSheepSchema = z.object({
   images: z
     .array(
       z.object({
-        imageUrl: safeHttpUrlSchema,
+        imageUrl: safeAssetUrlSchema,
         altText: z.string().trim().min(3, "Alt text foto wajib diisi.").max(180),
         sortOrder: z.number().int().min(0).default(0),
       })
     )
+    .max(6)
     .optional()
     .default([]),
 });
@@ -79,24 +97,11 @@ export const updateSheepSchema = createSheepSchema.partial().extend({
   status: sheepStatusSchema.optional(),
   primaryImage: z
     .object({
-      imageUrl: safeHttpUrlSchema,
+      imageUrl: safeAssetUrlSchema,
       altText: z.string().trim().min(3, "Alt text foto wajib diisi.").max(180),
     })
     .optional(),
 });
-
-export const safeAssetUrlSchema = z
-  .string()
-  .trim()
-  .refine((val) => {
-    if (val.startsWith("/images/")) return !val.includes("..");
-    try {
-      const parsed = new URL(val);
-      return parsed.protocol === "https:" || parsed.protocol === "http:";
-    } catch {
-      return false;
-    }
-  }, "URL gambar/logo harus berupa https://, http://, atau path lokal /images/...");
 
 export const siteSettingsSchema = z.object({
   brandName: z.string().trim().min(2).max(120),
@@ -134,6 +139,40 @@ export const siteSettingsSchema = z.object({
     .union([safeHttpUrlSchema, z.literal(""), z.null()])
     .optional()
     .transform((v) => (v && v.length > 0 ? v : null)),
+  targetMonthlyViews: z.coerce.number().int().min(10).max(1000000).optional().default(200),
+  targetMonthlyCta: z.coerce.number().int().min(1).max(100000).optional().default(30),
+});
+
+export const categorySchema = z.object({
+  name: z.string().trim().min(2, "Nama kategori minimal 2 karakter.").max(120),
+  slug: z
+    .string()
+    .trim()
+    .min(2)
+    .max(120)
+    .regex(/^[a-z0-9-]+$/, "Slug hanya boleh huruf kecil, angka, dan tanda hubung."),
+  description: z.string().trim().max(300).optional().default(""),
+});
+
+export const testimonialSchema = z.object({
+  buyerName: z.string().trim().min(2, "Nama pembeli wajib diisi.").max(120),
+  city: z.string().trim().min(2, "Kota pembeli wajib diisi.").max(120),
+  quote: z.string().trim().min(8, "Ulasan minimal 8 karakter.").max(600),
+  imageUrl: z
+    .union([safeAssetUrlSchema, z.literal(""), z.null()])
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : null)),
+  isPublished: z.boolean().optional().default(true),
+});
+
+export const updateAccountSchema = z.object({
+  name: z.string().trim().min(2, "Nama minimal 2 karakter.").max(120),
+  email: z.string().trim().email("Format email tidak valid.").max(160),
+  currentPassword: z.string().min(1, "Password saat ini wajib diisi.").max(128),
+  newPassword: z
+    .union([z.string().min(6, "Password baru minimal 6 karakter.").max(128), z.literal("")])
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : undefined)),
 });
 
 export const forgotPasswordSchema = z.object({

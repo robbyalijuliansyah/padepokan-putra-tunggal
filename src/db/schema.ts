@@ -127,6 +127,8 @@ export const siteSettings = pgTable("site_settings", {
   instagramUrl: text("instagram_url"),
   tiktokUrl: text("tiktok_url"),
   facebookUrl: text("facebook_url"),
+  targetMonthlyViews: integer("target_monthly_views").notNull().default(200),
+  targetMonthlyCta: integer("target_monthly_cta").notNull().default(30),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .defaultNow()
     .notNull(),
@@ -149,6 +151,47 @@ export const passwordResetTokens = pgTable(
   (table) => [index("password_reset_tokens_user_idx").on(table.userId)]
 );
 
+export const uploadedMedia = pgTable("uploaded_media", {
+  id: serial("id").primaryKey(),
+  mimeType: varchar("mime_type", { length: 40 }).notNull(),
+  dataBase64: text("data_base64").notNull(),
+  sizeBytes: integer("size_bytes").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
+export const testimonials = pgTable(
+  "testimonials",
+  {
+    id: serial("id").primaryKey(),
+    buyerName: varchar("buyer_name", { length: 120 }).notNull(),
+    city: varchar("city", { length: 120 }).notNull(),
+    quote: text("quote").notNull(),
+    imageUrl: text("image_url"),
+    isPublished: boolean("is_published").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [index("testimonials_published_idx").on(table.isPublished)]
+);
+
+export const loginLogs = pgTable(
+  "login_logs",
+  {
+    id: serial("id").primaryKey(),
+    email: varchar("email", { length: 160 }).notNull(),
+    success: boolean("success").notNull(),
+    ipAddress: varchar("ip_address", { length: 80 }).notNull().default("unknown"),
+    userAgent: varchar("user_agent", { length: 240 }).notNull().default(""),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [index("login_logs_created_at_idx").on(table.createdAt)]
+);
+
 export type User = typeof users.$inferSelect;
 export type Category = typeof categories.$inferSelect;
 export type SheepListing = typeof sheepListings.$inferSelect;
@@ -156,5 +199,8 @@ export type SheepImage = typeof sheepImages.$inferSelect;
 export type CtaLog = typeof ctaLogs.$inferSelect;
 export type SiteSettings = typeof siteSettings.$inferSelect;
 export type PasswordResetToken = typeof passwordResetTokens.$inferSelect;
+export type UploadedMedia = typeof uploadedMedia.$inferSelect;
+export type Testimonial = typeof testimonials.$inferSelect;
+export type LoginLog = typeof loginLogs.$inferSelect;
 export type SheepStatus = (typeof sheepStatusEnum.enumValues)[number];
 export type CtaActionType = (typeof ctaActionTypeEnum.enumValues)[number];

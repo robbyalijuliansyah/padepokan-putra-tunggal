@@ -3,21 +3,26 @@ import {
   Archive,
   CheckCircle2,
   Clock,
+  Download,
   Eye,
   Hourglass,
   MessageCircle,
   Package,
+  Target,
 } from "lucide-react";
 import {
   getAdminDashboardStats,
   getCtaTrendLast7Days,
   getRecentCtaLogs,
+  getSiteSettings,
+  getTopDestinationCities,
 } from "@/db/queries";
 import { isDatabaseConfigured } from "@/db";
 import { AdminCharts } from "@/components/admin/AdminCharts";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { CountUpNumber } from "@/components/brand/CountUpNumber";
 import { SwarmField } from "@/components/public/SwarmField";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -27,13 +32,48 @@ const CTA_LABEL = {
   wa_chatbot: "Eskalasi Chatbot",
 } as const;
 
-export default async function AdminDashboardPage() {
-  const [stats, recentLogs, trend] = await Promise.all([
-    getAdminDashboardStats(),
+const PERIOD_OPTIONS = [
+  { key: "7", label: "7 Hari", days: 7 },
+  { key: "30", label: "30 Hari", days: 30 },
+  { key: "all", label: "Semua", days: undefined },
+] as const;
+
+interface AdminDashboardPageProps {
+  searchParams: Promise<{ periode?: string }>;
+}
+
+export default async function AdminDashboardPage({
+  searchParams,
+}: AdminDashboardPageProps) {
+  const { periode } = await searchParams;
+  const activeKey = periode === "7" || periode === "30" ? periode : "all";
+  const selectedDays =
+    activeKey === "7" ? 7 : activeKey === "30" ? 30 : undefined;
+  const trendDays = activeKey === "30" ? 30 : 7;
+  const periodLabel =
+    activeKey === "7"
+      ? "7 Hari Terakhir"
+      : activeKey === "30"
+        ? "30 Hari Terakhir"
+        : "Semua Waktu";
+
+  const [stats, recentLogs, trend, cities, settings] = await Promise.all([
+    getAdminDashboardStats(selectedDays),
     getRecentCtaLogs(10),
-    getCtaTrendLast7Days(),
+    getCtaTrendLast7Days(trendDays),
+    getTopDestinationCities(selectedDays, 6),
+    getSiteSettings(),
   ]);
   const dbReady = isDatabaseConfigured();
+
+  const viewsPct = Math.min(
+    100,
+    Math.round((stats.totalViews / Math.max(1, settings.targetMonthlyViews)) * 100)
+  );
+  const ctaPct = Math.min(
+    100,
+    Math.round((stats.ctaCounts.total / Math.max(1, settings.targetMonthlyCta)) * 100)
+  );
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
@@ -46,14 +86,13 @@ export default async function AdminDashboardPage() {
           di{" "}
           <code className="px-1 py-0.5 rounded bg-surface border border-borderline">
             .env.local
-          </code>{" "}
-          lalu jalankan <code className="font-semibold">npm run db:push</code>{" "}
-          dan <code className="font-semibold">npm run db:seed</code>.
+          </code>
+          .
         </div>
       )}
 
-      {/* Header Banner Card — Bersih tanpa tombol redundan */}
-      <div className="relative overflow-hidden rounded-2xl border border-borderline bg-surface p-5 sm:p-6 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* Header Banner Card */}
+      <div className="relative overflow-hidden rounded-2xl border border-borderline bg-surface p-5 sm:p-6 shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <SwarmField variant="subtle" className="opacity-55" />
         <div className="relative z-10">
           <p className="text-[11px] font-bold uppercase tracking-widest text-gold mb-1">
@@ -63,17 +102,37 @@ export default async function AdminDashboardPage() {
             Dashboard KPI
           </h1>
           <p className="text-xs sm:text-sm text-muted mt-1 max-w-xl">
-            Pantau status stok domba, kunjungan halaman, dan konversi klik
-            WhatsApp secara real-time.
+            Pantau status stok domba, kunjungan halaman, kota tujuan, dan
+            konversi WhatsApp untuk evaluasi proyek.
           </p>
         </div>
 
-        <div className="relative z-10 flex items-center gap-2 rounded-full border border-borderline bg-sand/70 backdrop-blur-sm px-3.5 py-2 text-xs font-semibold text-ink self-start sm:self-center shrink-0">
-          <span
-            aria-hidden="true"
-            className="w-2 h-2 rounded-full bg-forest animate-pulse"
-          />
-          <span>{dbReady ? "Neon PostgreSQL Aktif" : "Mode Preview"}</span>
+        {/* Filter Periode & Export CSV */}
+        <div className="relative z-10 flex flex-wrap items-center gap-2 self-start lg:self-center">
+          <div className="inline-flex items-center rounded-full border border-borderline bg-sand/70 p-1">
+            {PERIOD_OPTIONS.map((opt) => (
+              <Link
+                key={opt.key}
+                href={opt.key === "all" ? "/admin" : `/admin?periode=${opt.key}`}
+                className={cn(
+                  "rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
+                  activeKey === opt.key
+                    ? "bg-forest text-white shadow-sm"
+                    : "text-muted hover:text-ink"
+                )}
+              >
+                {opt.label}
+              </Link>
+            ))}
+          </div>
+
+          <a
+            href={`/api/admin/export${activeKey !== "all" ? `?periode=${activeKey}` : ""}`}
+            className="inline-flex items-center gap-1.5 rounded-full border border-borderline bg-surface px-4 py-2 text-xs font-semibold text-forest-ink hover:bg-sage-soft transition-colors shadow-sm"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Unduh Laporan (.CSV)
+          </a>
         </div>
       </div>
 
@@ -132,6 +191,60 @@ export default async function AdminDashboardPage() {
         </div>
       </div>
 
+      {/* Progres Target KPI SMART vs Realisasi */}
+      <div className="rounded-2xl border border-borderline bg-surface p-5 sm:p-6 shadow-card space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Target className="w-5 h-5 text-gold" />
+            <h2 className="text-base font-bold text-ink">
+              Pencapaian Target KPI ({periodLabel})
+            </h2>
+          </div>
+          <Link
+            href="/admin/tampilan"
+            className="text-xs font-semibold text-forest-ink hover:underline"
+          >
+            Ubah angka target &rarr;
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="rounded-xl border border-borderline bg-sand/35 p-4 space-y-2">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-semibold text-ink">
+                Kunjungan Halaman Detail
+              </span>
+              <span className="tabular-nums font-bold text-forest-ink">
+                {stats.totalViews} / {settings.targetMonthlyViews} ({viewsPct}%)
+              </span>
+            </div>
+            <div className="h-2.5 w-full rounded-full bg-borderline overflow-hidden">
+              <div
+                className="h-full rounded-full bg-forest transition-all"
+                style={{ width: `${viewsPct}%` }}
+              />
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-borderline bg-sand/35 p-4 space-y-2">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-semibold text-ink">
+                Klik CTA WhatsApp ({periodLabel})
+              </span>
+              <span className="tabular-nums font-bold text-gold">
+                {stats.ctaCounts.total} / {settings.targetMonthlyCta} ({ctaPct}%)
+              </span>
+            </div>
+            <div className="h-2.5 w-full rounded-full bg-borderline overflow-hidden">
+              <div
+                className="h-full rounded-full bg-gold transition-all"
+                style={{ width: `${ctaPct}%` }}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Ringkasan Kunjungan & Klik CTA */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="rounded-2xl border border-borderline bg-surface p-5 sm:p-6 shadow-card flex items-center gap-4">
@@ -158,7 +271,7 @@ export default async function AdminDashboardPage() {
             </div>
             <div>
               <p className="text-xs font-semibold text-muted">
-                Total Klik CTA WhatsApp
+                Total Klik CTA WhatsApp ({periodLabel})
               </p>
               <p className="text-3xl font-bold text-forest-ink tabular-nums">
                 <CountUpNumber value={stats.ctaCounts.total} />
@@ -189,8 +302,13 @@ export default async function AdminDashboardPage() {
         </div>
       </div>
 
-      {/* Grafik KPI Interaktif */}
-      <AdminCharts stats={stats} trend={trend} />
+      {/* Grafik KPI Interaktif + Top Kota Tujuan */}
+      <AdminCharts
+        stats={stats}
+        trend={trend}
+        cities={cities}
+        periodLabel={periodLabel}
+      />
 
       {/* Top 5 Domba Paling Dilihat / Diklik */}
       <div className="rounded-2xl border border-borderline bg-surface p-5 sm:p-6 shadow-card">
@@ -215,7 +333,10 @@ export default async function AdminDashboardPage() {
               </thead>
               <tbody className="divide-y divide-borderline/70">
                 {stats.topListings.map((row) => (
-                  <tr key={row.id} className="hover:bg-sand/30 transition-colors">
+                  <tr
+                    key={row.id}
+                    className="hover:bg-sand/30 transition-colors"
+                  >
                     <td className="py-3 pr-4 font-semibold tabular-nums text-muted whitespace-nowrap">
                       {row.code}
                     </td>
@@ -271,7 +392,10 @@ export default async function AdminDashboardPage() {
               </thead>
               <tbody className="divide-y divide-borderline/70">
                 {recentLogs.map((log) => (
-                  <tr key={log.id} className="hover:bg-sand/30 transition-colors">
+                  <tr
+                    key={log.id}
+                    className="hover:bg-sand/30 transition-colors"
+                  >
                     <td className="py-2.5 pr-4 text-xs text-muted whitespace-nowrap tabular-nums">
                       {new Date(log.createdAt).toLocaleString("id-ID", {
                         dateStyle: "short",

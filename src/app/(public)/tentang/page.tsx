@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Banknote, MessageCircle, Truck } from "lucide-react";
-import { getSiteSettings } from "@/db/queries";
+import { getPublishedTestimonials, getSiteSettings } from "@/db/queries";
 import { GoogleMapEmbed } from "@/components/public/GoogleMapEmbed";
 import { BlurReveal } from "@/components/public/MotionPrimitives";
+import { TestimonialsSection } from "@/components/public/TestimonialsSection";
 import { buildWhatsAppUrl } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +18,10 @@ export const metadata: Metadata = {
 };
 
 export default async function TentangPage() {
-  const settings = await getSiteSettings();
+  const [settings, testimonials] = await Promise.all([
+    getSiteSettings(),
+    getPublishedTestimonials(6),
+  ]);
   const waHref = buildWhatsAppUrl(
     `Assalamu'alaikum ${settings.brandName}, saya ingin menanyakan info pengiriman luar kota.`
   );
@@ -108,6 +112,12 @@ export default async function TentangPage() {
           </p>
         </div>
       </BlurReveal>
+
+      {testimonials.length > 0 && (
+        <BlurReveal delay={0.1}>
+          <TestimonialsSection items={testimonials} />
+        </BlurReveal>
+      )}
 
       <BlurReveal delay={0.12}>
         <GoogleMapEmbed

@@ -83,7 +83,20 @@ export async function PATCH(request: Request, context: RouteContext) {
       return NextResponse.json({ error: "Data domba tidak ditemukan." }, { status: 404 });
     }
 
-    if (parsed.data.primaryImage) {
+    if (parsed.data.images && parsed.data.images.length > 0) {
+      await db
+        .delete(sheepImages)
+        .where(eq(sheepImages.listingId, listingId));
+
+      await db.insert(sheepImages).values(
+        parsed.data.images.map((img, idx) => ({
+          listingId,
+          imageUrl: img.imageUrl,
+          altText: img.altText,
+          sortOrder: img.sortOrder ?? idx,
+        }))
+      );
+    } else if (parsed.data.primaryImage) {
       const existing = await db
         .select({ id: sheepImages.id })
         .from(sheepImages)

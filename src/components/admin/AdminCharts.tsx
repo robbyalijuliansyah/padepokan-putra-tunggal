@@ -15,14 +15,25 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import type { AdminDashboardStats, DailyCtaPoint } from "@/db/queries";
+import type {
+  AdminDashboardStats,
+  CityStatPoint,
+  DailyCtaPoint,
+} from "@/db/queries";
 
 interface AdminChartsProps {
   stats: AdminDashboardStats;
   trend: DailyCtaPoint[];
+  cities: CityStatPoint[];
+  periodLabel: string;
 }
 
-export function AdminCharts({ stats, trend }: AdminChartsProps) {
+export function AdminCharts({
+  stats,
+  trend,
+  cities,
+  periodLabel,
+}: AdminChartsProps) {
   const statusData = [
     { name: "Tersedia", value: stats.availableCount, color: "#1E4631" },
     { name: "Dipesan DP", value: stats.bookedCount, color: "#C08A3E" },
@@ -52,10 +63,10 @@ export function AdminCharts({ stats, trend }: AdminChartsProps) {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      {/* 1. Tren Klik WhatsApp 7 Hari Terakhir */}
+      {/* 1. Tren Klik WhatsApp */}
       <div className="rounded-2xl border border-borderline bg-surface p-5 shadow-card">
         <h2 className="text-sm font-bold text-ink mb-1">
-          Tren Klik WhatsApp (7 Hari Terakhir)
+          Tren Klik WhatsApp ({periodLabel})
         </h2>
         <p className="text-xs text-muted mb-4">
           Total interaksi CTA harian dari pengunjung website.
@@ -211,6 +222,52 @@ export function AdminCharts({ stats, trend }: AdminChartsProps) {
           ) : (
             <div className="h-full flex items-center justify-center text-xs text-muted">
               Belum ada data kunjungan domba.
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* 5. Top Kota Tujuan Pengiriman */}
+      <div className="lg:col-span-2 rounded-2xl border border-borderline bg-surface p-5 shadow-card">
+        <h2 className="text-sm font-bold text-ink mb-1">
+          Top Kota Tujuan Pengiriman ({periodLabel})
+        </h2>
+        <p className="text-xs text-muted mb-4">
+          Berdasarkan isian kota tujuan pengunjung pada Keranjang Minat sebelum
+          menghubungi WhatsApp.
+        </p>
+        <div className="h-56 w-full">
+          {cities.length > 0 ? (
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={cities} layout="vertical" margin={{ left: 16 }}>
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke="rgba(140,150,144,0.22)"
+                />
+                <XAxis
+                  type="number"
+                  allowDecimals={false}
+                  tick={{ fontSize: 11, fill: "rgb(var(--color-muted-rgb))" }}
+                />
+                <YAxis
+                  type="category"
+                  dataKey="city"
+                  width={110}
+                  tick={{ fontSize: 11, fill: "rgb(var(--color-ink-rgb))" }}
+                />
+                <Tooltip contentStyle={tooltipStyle} />
+                <Bar
+                  dataKey="count"
+                  name="Permintaan"
+                  fill="#2F6F4E"
+                  radius={[0, 8, 8, 0]}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className="h-full flex items-center justify-center text-xs text-muted">
+              Belum ada data kota tujuan yang diisi pengunjung di Keranjang
+              Minat pada periode ini.
             </div>
           )}
         </div>

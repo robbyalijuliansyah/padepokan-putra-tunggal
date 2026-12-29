@@ -1,10 +1,13 @@
 "use client";
 
-import { Check, MessageCircle, Plus } from "lucide-react";
+import { useState } from "react";
+import { Check, Copy, MessageCircle, Plus, Share2 } from "lucide-react";
 import { useCart } from "./CartProvider";
+import { showToast } from "@/lib/alerts";
 import {
   buildSingleSheepWaMessage,
   buildWhatsAppUrl,
+  formatWeight,
 } from "@/lib/utils";
 import type { SheepStatus } from "@/db/schema";
 
@@ -30,8 +33,29 @@ export function SheepDetailActions({
   imageUrl,
 }: SheepDetailActionsProps) {
   const { addItem, hasItem } = useCart();
+  const [copied, setCopied] = useState(false);
   const isSold = status === "sold";
   const inCart = hasItem(id);
+
+  async function handleCopyLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      await showToast("Tautan domba berhasil disalin!");
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Fallback jika clipboard diblokir
+    }
+  }
+
+  function handleShareWa() {
+    const shareText = `Cek domba ini di Padepokan Putra Tunggal:\n[${code}] ${title} (${breed}, ${formatWeight(weightKg)})\n${window.location.href}`;
+    window.open(
+      `https://wa.me/?text=${encodeURIComponent(shareText)}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+  }
 
   function handleAddToCart() {
     if (isSold) return;
@@ -97,6 +121,32 @@ export function SheepDetailActions({
         >
           <MessageCircle className="w-4 h-4" />
           {isSold ? "Tanya Stok Serupa via WA" : "Tanya Harga via WA"}
+        </button>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2 pt-1">
+        <button
+          type="button"
+          suppressHydrationWarning
+          onClick={handleCopyLink}
+          className="inline-flex items-center gap-1.5 rounded-full border border-borderline bg-sand/40 px-3.5 py-1.5 text-xs font-semibold text-ink hover:bg-sage-soft hover:text-forest-ink transition-colors"
+        >
+          {copied ? (
+            <Check className="w-3.5 h-3.5 text-forest-ink" />
+          ) : (
+            <Copy className="w-3.5 h-3.5" />
+          )}
+          {copied ? "Link Tersalin" : "Salin Link"}
+        </button>
+
+        <button
+          type="button"
+          suppressHydrationWarning
+          onClick={handleShareWa}
+          className="inline-flex items-center gap-1.5 rounded-full border border-borderline bg-sand/40 px-3.5 py-1.5 text-xs font-semibold text-ink hover:bg-sage-soft hover:text-forest-ink transition-colors"
+        >
+          <Share2 className="w-3.5 h-3.5" />
+          Bagikan ke Keluarga (WA)
         </button>
       </div>
 

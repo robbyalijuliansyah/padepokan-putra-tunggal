@@ -72,6 +72,8 @@ export async function PATCH(request: Request) {
       instagramUrl: parsed.data.instagramUrl ?? null,
       tiktokUrl: parsed.data.tiktokUrl ?? null,
       facebookUrl: parsed.data.facebookUrl ?? null,
+      targetMonthlyViews: parsed.data.targetMonthlyViews ?? 200,
+      targetMonthlyCta: parsed.data.targetMonthlyCta ?? 30,
       updatedAt: new Date(),
     };
 

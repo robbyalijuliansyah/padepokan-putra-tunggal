@@ -8,8 +8,10 @@ import {
   ExternalLink,
   ListOrdered,
   Menu,
+  MessageSquareQuote,
   Palette,
   ShieldCheck,
+  UserCog,
   X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
@@ -21,7 +23,9 @@ import { cn } from "@/lib/utils";
 const ADMIN_LINKS = [
   { href: "/admin", label: "Dashboard KPI", icon: BarChart3 },
   { href: "/admin/domba", label: "Kelola Domba", icon: ListOrdered },
+  { href: "/admin/testimoni", label: "Testimoni & Kirim", icon: MessageSquareQuote },
   { href: "/admin/tampilan", label: "Tampilan Web", icon: Palette },
+  { href: "/admin/akun", label: "Akun & Keamanan", icon: UserCog },
 ];
 
 interface AdminSidebarProps {

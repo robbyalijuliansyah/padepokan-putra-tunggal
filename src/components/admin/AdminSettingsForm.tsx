@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Save, Upload } from "lucide-react";
 import type { PublicSiteSettings } from "@/lib/site-defaults";
 import { showErrorAlert, showSuccessAlert } from "@/lib/alerts";
+import { compressImageForUpload } from "@/lib/image-compress";
 
 interface AdminSettingsFormProps {
   initialSettings: PublicSiteSettings;
@@ -31,8 +32,9 @@ export function AdminSettingsForm({ initialSettings }: AdminSettingsFormProps) {
 
     setUploadingField(field);
     try {
+      const compressed = await compressImageForUpload(file, 1400, 0.85);
       const fd = new FormData();
-      fd.append("file", file);
+      fd.append("file", compressed);
       const res = await fetch("/api/admin/upload", {
         method: "POST",
         body: fd,
@@ -468,6 +470,45 @@ export function AdminSettingsForm({ initialSettings }: AdminSettingsFormProps) {
             placeholder="Tempel nilai content dari meta google-site-verification"
             className={inputCls}
           />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-borderline">
+          <div>
+            <label className="block text-xs font-semibold text-ink mb-1">
+              Target KPI Kunjungan Detail (SMART KPI)
+            </label>
+            <input
+              type="number"
+              min={10}
+              max={1000000}
+              value={form.targetMonthlyViews}
+              onChange={(e) =>
+                setForm((p) => ({
+                  ...p,
+                  targetMonthlyViews: Number(e.target.value) || 200,
+                }))
+              }
+              className={inputCls}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-ink mb-1">
+              Target KPI Klik WhatsApp (SMART KPI)
+            </label>
+            <input
+              type="number"
+              min={1}
+              max={100000}
+              value={form.targetMonthlyCta}
+              onChange={(e) =>
+                setForm((p) => ({
+                  ...p,
+                  targetMonthlyCta: Number(e.target.value) || 30,
+                }))
+              }
+              className={inputCls}
+            />
+          </div>
         </div>
       </section>
 
