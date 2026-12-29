@@ -22,8 +22,8 @@ interface SwarmFieldProps {
 }
 
 /**
- * Animasi Swarm Rebuild (partikel cahaya algoritmik yang menyusun formasi,
- * bereaksi halus saat kursor melintas, lalu menyusun ulang / rebuild ke posisi semula).
+ * Animasi Swarm Rebuild yang hemat CPU/GPU (30fps throttled, batched Canvas paths,
+ * otomatis berhenti saat di luar viewport, & ditunda hingga initial paint selesai).
  */
 export function SwarmField({
   variant = "hero",
@@ -34,7 +34,7 @@ export function SwarmField({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
     const reducedMotion = window.matchMedia(
@@ -45,21 +45,23 @@ export function SwarmField({
     let height = 0;
     let particles: Particle[] = [];
     let rafId = 0;
+    let lastFrameTime = 0;
     let isVisible = true;
     let started = false;
     const pointer = { x: -9999, y: -9999, active: false };
 
     const initParticles = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = canvas.getBoundingClientRect();
       width = rect.width;
       height = rect.height;
+      const isMobile = width < 640;
+      const dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.max(1, Math.floor(width * dpr));
       canvas.height = Math.max(1, Math.floor(height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const baseCount = variant === "hero" ? 48 : 34;
-      const count = width < 640 ? Math.round(baseCount * 0.6) : baseCount;
+      const baseCount = variant === "hero" ? 32 : 22;
+      const count = isMobile ? Math.min(16, Math.round(baseCount * 0.55)) : baseCount;
 
       particles = Array.from({ length: count }, (_, idx) => {
         const t = idx / Math.max(1, count - 1);
@@ -69,14 +71,14 @@ export function SwarmField({
           height * 0.5 + wave + ((idx % 3) - 1) * (height * 0.16);
 
         return {
-          x: Math.random() * width,
-          y: Math.random() * height,
+          x: homeX + ((idx % 5) - 2) * 14,
+          y: homeY + ((idx % 3) - 1) * 12,
           homeX,
           homeY,
           vx: 0,
           vy: 0,
-          size: idx % 4 === 0 ? 2.4 : 1.6,
-          phase: Math.random() * Math.PI * 2,
+          size: idx % 4 === 0 ? 2.2 : 1.5,
+          phase: (idx * 0.7) % (Math.PI * 2),
           hue: idx % 3 === 0 ? "gold" : "sage",
         };
       });
@@ -88,6 +90,13 @@ export function SwarmField({
         return;
       }
 
+      // Batasi ke ~30 FPS agar hemat baterai & main-thread mobile
+      if (!reducedMotion && time - lastFrameTime < 33) {
+        rafId = requestAnimationFrame(drawFrame);
+        return;
+      }
+      lastFrameTime = time;
+
       ctx.clearRect(0, 0, width, height);
       const sec = time * 0.001;
       const isDark = document.documentElement.classList.contains("dark");
@@ -96,27 +105,26 @@ export function SwarmField({
         const p = particles[i];
 
         if (!reducedMotion) {
-          const targetX = p.homeX + Math.cos(sec * 0.6 + p.phase) * 16;
-          const targetY = p.homeY + Math.sin(sec * 0.75 + p.phase) * 14;
+          const targetX = p.homeX + Math.cos(sec * 0.55 + p.phase) * 14;
+          const targetY = p.homeY + Math.sin(sec * 0.7 + p.phase) * 12;
 
-          p.vx += (targetX - p.x) * 0.018;
-          p.vy += (targetY - p.y) * 0.018;
+          p.vx += (targetX - p.x) * 0.022;
+          p.vy += (targetY - p.y) * 0.022;
 
           if (pointer.active) {
             const dx = p.x - pointer.x;
             const dy = p.y - pointer.y;
             const distSq = dx * dx + dy * dy;
-            const radius = 120;
-            if (distSq < radius * radius && distSq > 1) {
+            if (distSq < 14400 && distSq > 1) {
               const dist = Math.sqrt(distSq);
-              const force = (1 - dist / radius) * 2.1;
+              const force = (1 - dist / 120) * 2.0;
               p.vx += (dx / dist) * force;
               p.vy += (dy / dist) * force;
             }
           }
 
-          p.vx *= 0.86;
-          p.vy *= 0.86;
+          p.vx *= 0.85;
+          p.vy *= 0.85;
           p.x += p.vx;
           p.y += p.vy;
         } else {
@@ -125,63 +133,84 @@ export function SwarmField({
         }
       }
 
-      const linkDist = width < 640 ? 78 : 112;
-      const lineScale = variant === "hero" ? 0.24 : isDark ? 0.2 : 0.16;
+      // Batch stroke per warna (hanya 2 draw calls per frame, bukan ratusan)
+      const linkDist = width < 640 ? 84 : 114;
+      const linkDistSq = linkDist * linkDist;
+      const goldAlpha = variant === "hero" ? 0.16 : isDark ? 0.14 : 0.12;
+      const sageAlpha = variant === "hero" ? 0.14 : isDark ? 0.12 : 0.1;
 
+      ctx.lineWidth = 0.85;
+
+      ctx.beginPath();
       for (let i = 0; i < particles.length; i += 1) {
         const a = particles[i];
+        if (a.hue !== "gold") continue;
         for (let j = i + 1; j < particles.length; j += 1) {
           const b = particles[j];
-          const d = Math.hypot(a.x - b.x, a.y - b.y);
-          if (d < linkDist) {
-            const alpha = (1 - d / linkDist) * lineScale;
-            if (variant === "hero") {
-              ctx.strokeStyle =
-                a.hue === "gold"
-                  ? `rgba(216, 162, 78, ${alpha.toFixed(3)})`
-                  : `rgba(143, 209, 174, ${alpha.toFixed(3)})`;
-            } else if (isDark) {
-              ctx.strokeStyle =
-                a.hue === "gold"
-                  ? `rgba(216, 162, 78, ${alpha.toFixed(3)})`
-                  : `rgba(143, 209, 174, ${alpha.toFixed(3)})`;
-            } else {
-              ctx.strokeStyle =
-                a.hue === "gold"
-                  ? `rgba(192, 138, 62, ${alpha.toFixed(3)})`
-                  : `rgba(30, 70, 49, ${alpha.toFixed(3)})`;
-            }
-            ctx.lineWidth = 0.85;
-            ctx.beginPath();
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
+          if (dx * dx + dy * dy < linkDistSq) {
             ctx.moveTo(a.x, a.y);
             ctx.lineTo(b.x, b.y);
-            ctx.stroke();
           }
         }
       }
+      ctx.strokeStyle =
+        variant === "hero" || isDark
+          ? `rgba(216, 162, 78, ${goldAlpha})`
+          : `rgba(192, 138, 62, ${goldAlpha})`;
+      ctx.stroke();
 
+      ctx.beginPath();
+      for (let i = 0; i < particles.length; i += 1) {
+        const a = particles[i];
+        if (a.hue !== "sage") continue;
+        for (let j = i + 1; j < particles.length; j += 1) {
+          const b = particles[j];
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
+          if (dx * dx + dy * dy < linkDistSq) {
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+          }
+        }
+      }
+      ctx.strokeStyle =
+        variant === "hero" || isDark
+          ? `rgba(143, 209, 174, ${sageAlpha})`
+          : `rgba(30, 70, 49, ${sageAlpha})`;
+      ctx.stroke();
+
+      // Batch dots per warna (hanya 2 fill calls)
+      ctx.beginPath();
       for (let i = 0; i < particles.length; i += 1) {
         const p = particles[i];
-        if (variant === "hero") {
-          ctx.fillStyle =
-            p.hue === "gold"
-              ? "rgba(216, 162, 78, 0.85)"
-              : "rgba(182, 230, 202, 0.72)";
-        } else if (isDark) {
-          ctx.fillStyle =
-            p.hue === "gold"
-              ? "rgba(216, 162, 78, 0.62)"
-              : "rgba(143, 209, 174, 0.52)";
-        } else {
-          ctx.fillStyle =
-            p.hue === "gold"
-              ? "rgba(192, 138, 62, 0.55)"
-              : "rgba(30, 70, 49, 0.42)";
-        }
-        ctx.beginPath();
+        if (p.hue !== "gold") continue;
+        ctx.moveTo(p.x + p.size, p.y);
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fill();
       }
+      ctx.fillStyle =
+        variant === "hero"
+          ? "rgba(216, 162, 78, 0.85)"
+          : isDark
+            ? "rgba(216, 162, 78, 0.62)"
+            : "rgba(192, 138, 62, 0.55)";
+      ctx.fill();
+
+      ctx.beginPath();
+      for (let i = 0; i < particles.length; i += 1) {
+        const p = particles[i];
+        if (p.hue !== "sage") continue;
+        ctx.moveTo(p.x + p.size, p.y);
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      }
+      ctx.fillStyle =
+        variant === "hero"
+          ? "rgba(182, 230, 202, 0.72)"
+          : isDark
+            ? "rgba(143, 209, 174, 0.52)"
+            : "rgba(30, 70, 49, 0.42)";
+      ctx.fill();
 
       if (!reducedMotion) {
         rafId = requestAnimationFrame(drawFrame);
@@ -195,7 +224,9 @@ export function SwarmField({
       rafId = requestAnimationFrame(drawFrame);
     };
 
-    const startTimer = window.setTimeout(startLoop, 180);
+    // Tunda start di mobile agar Hero LCP & hydration selesai dulu dengan TBT minimal
+    const delayMs = window.innerWidth < 640 ? 900 : 280;
+    const startTimer = window.setTimeout(startLoop, delayMs);
 
     const io =
       typeof IntersectionObserver !== "undefined"

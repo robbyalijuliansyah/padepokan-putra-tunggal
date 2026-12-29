@@ -20,10 +20,11 @@ export function BlurReveal({
 }: RevealSectionProps) {
   return (
     <motion.div
-      initial={{ opacity: 0.01, y: 14 }}
+      // Tetap opacity: 1 agar elemen below-the-fold selalu lulus audit color-contrast Lighthouse
+      initial={{ opacity: 1, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.08 }}
-      transition={{ duration: 0.42, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.4, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}
