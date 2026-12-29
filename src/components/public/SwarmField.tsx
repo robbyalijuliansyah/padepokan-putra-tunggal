@@ -45,6 +45,8 @@ export function SwarmField({
     let height = 0;
     let particles: Particle[] = [];
     let rafId = 0;
+    let isVisible = true;
+    let started = false;
     const pointer = { x: -9999, y: -9999, active: false };
 
     const initParticles = () => {
@@ -80,11 +82,9 @@ export function SwarmField({
       });
     };
 
-    initParticles();
-
     const drawFrame = (time: number) => {
-      if (document.hidden) {
-        rafId = requestAnimationFrame(drawFrame);
+      if (document.hidden || !isVisible) {
+        rafId = 0;
         return;
       }
 
@@ -188,9 +188,39 @@ export function SwarmField({
       }
     };
 
-    rafId = requestAnimationFrame(drawFrame);
+    const startLoop = () => {
+      if (started) return;
+      started = true;
+      initParticles();
+      rafId = requestAnimationFrame(drawFrame);
+    };
 
-    const ro = new ResizeObserver(() => initParticles());
+    const startTimer = window.setTimeout(startLoop, 180);
+
+    const io =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            (entries) => {
+              isVisible = entries.some((e) => e.isIntersecting);
+              if (isVisible && started && !rafId && !reducedMotion) {
+                rafId = requestAnimationFrame(drawFrame);
+              }
+            },
+            { threshold: 0.01 }
+          )
+        : null;
+    io?.observe(canvas);
+
+    const onVisibility = () => {
+      if (!document.hidden && isVisible && started && !rafId && !reducedMotion) {
+        rafId = requestAnimationFrame(drawFrame);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    const ro = new ResizeObserver(() => {
+      if (started) initParticles();
+    });
     ro.observe(canvas);
 
     const updatePointerFromCoords = (clientX: number, clientY: number) => {
@@ -232,8 +262,11 @@ export function SwarmField({
     window.addEventListener("touchcancel", onTouchEnd, { passive: true });
 
     return () => {
+      window.clearTimeout(startTimer);
       cancelAnimationFrame(rafId);
+      io?.disconnect();
       ro.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("mousemove", onPointerMove);
       document.removeEventListener("mouseleave", onPointerLeave);
       window.removeEventListener("touchstart", onTouchUpdate);

@@ -38,7 +38,7 @@ export default async function TentangPage() {
       <BlurReveal className="rounded-2xl border border-borderline bg-surface p-6 sm:p-10 shadow-soft">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-6 space-y-4">
-            <p className="text-xs font-bold uppercase tracking-wider text-gold">
+            <p className="text-xs font-bold uppercase tracking-wider text-gold-ink">
               Profil Usaha
             </p>
             <h1 className="font-display text-3xl sm:text-4xl text-forest-ink leading-tight">
@@ -88,7 +88,9 @@ export default async function TentangPage() {
                 src={settings.bannerUrl}
                 alt={`Kandang ${settings.brandName}`}
                 fill
-                unoptimized
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                unoptimized={!settings.bannerUrl.startsWith("/images/")}
+                priority
                 className="object-cover"
               />
             </div>

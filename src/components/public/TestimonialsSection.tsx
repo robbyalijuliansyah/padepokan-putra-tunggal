@@ -22,7 +22,7 @@ export function TestimonialsSection({ items }: TestimonialsSectionProps) {
     <section className="rounded-2xl border border-borderline bg-surface p-5 sm:p-8 shadow-soft">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-6 border-b border-borderline">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-widest text-gold mb-1">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-gold-ink mb-1">
             Kepercayaan Pembeli
           </p>
           <h2 className="font-display text-2xl sm:text-3xl text-forest-ink tracking-tight">
@@ -62,7 +62,8 @@ export function TestimonialsSection({ items }: TestimonialsSectionProps) {
                   src={item.imageUrl}
                   alt={`Bukti pengiriman domba untuk ${item.buyerName} di ${item.city}`}
                   fill
-                  unoptimized
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                  unoptimized={!item.imageUrl.startsWith("/images/")}
                   className="object-cover group-hover:scale-[1.03] transition-transform duration-300"
                 />
                 <span className="absolute bottom-2.5 right-2.5 inline-flex items-center justify-center w-8 h-8 rounded-full bg-black/55 text-white backdrop-blur-sm">

@@ -26,7 +26,8 @@ export function Logo({
         alt={`Logo ${brandName}`}
         width={size}
         height={size}
-        unoptimized
+        sizes={`${size}px`}
+        unoptimized={!logoUrl.startsWith("/images/")}
         className="rounded-full object-contain shrink-0 bg-surface"
         priority
       />

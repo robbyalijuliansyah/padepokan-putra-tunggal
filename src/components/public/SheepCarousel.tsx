@@ -153,11 +153,10 @@ export function SheepCarousel({
         </div>
       </div>
 
-      {/* Indikator Titik */}
+      {/* Indikator Titik — aksesibel dengan target sentuh nyaman */}
       {items.length > 1 && (
         <div
-          className="flex items-center justify-center gap-1.5 pt-1"
-          role="tablist"
+          className="flex items-center justify-center gap-0.5 pt-1"
           aria-label="Navigasi slide stok domba"
         >
           {items.map((item, idx) => (
@@ -165,17 +164,20 @@ export function SheepCarousel({
               key={item.id}
               type="button"
               suppressHydrationWarning
-              role="tab"
-              aria-selected={idx === activeIndex}
+              aria-current={idx === activeIndex ? "true" : undefined}
               aria-label={`Tampilkan ${item.title}`}
               onClick={() => scrollToIndex(idx)}
-              className={cn(
-                "h-2 rounded-full transition-all duration-300",
-                idx === activeIndex
-                  ? "w-7 bg-forest"
-                  : "w-2 bg-borderline hover:bg-gold"
-              )}
-            />
+              className="p-2 inline-flex items-center justify-center"
+            >
+              <span
+                className={cn(
+                  "block h-2 rounded-full transition-all duration-300",
+                  idx === activeIndex
+                    ? "w-7 bg-forest"
+                    : "w-2 bg-borderline hover:bg-gold"
+                )}
+              />
+            </button>
           ))}
         </div>
       )}

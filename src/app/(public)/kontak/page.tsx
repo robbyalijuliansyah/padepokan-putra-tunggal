@@ -66,7 +66,7 @@ export default async function KontakPage() {
       <JsonLd data={faqSchema} />
 
       <BlurReveal className="rounded-2xl border border-borderline bg-surface p-6 sm:p-10 shadow-soft">
-        <p className="text-xs font-bold uppercase tracking-wider text-gold mb-2">
+        <p className="text-xs font-bold uppercase tracking-wider text-gold-ink mb-2">
           Kontak Resmi
         </p>
         <h1 className="font-display text-3xl sm:text-4xl text-forest-ink mb-3">

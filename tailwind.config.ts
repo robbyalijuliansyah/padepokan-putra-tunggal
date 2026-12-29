@@ -20,6 +20,7 @@ const config: Config = {
         },
         gold: {
           DEFAULT: "rgb(var(--color-gold-rgb) / <alpha-value>)",
+          ink: "rgb(var(--color-gold-ink-rgb) / <alpha-value>)",
         },
         sand: {
           DEFAULT: "rgb(var(--color-sand-rgb) / <alpha-value>)",

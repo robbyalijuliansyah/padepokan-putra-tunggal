@@ -19,9 +19,10 @@ export function Preloader({
   subtitle = "Cipunagara, Subang",
 }: PreloaderProps) {
   const pathname = usePathname();
-  const [visible, setVisible] = useState(true);
+  // Mulai tidak memblokir initial paint agar LCP / PageSpeed tetap instan
+  const [visible, setVisible] = useState(false);
   const [cycle, setCycle] = useState(0);
-  const startedAtRef = useRef<number>(Date.now());
+  const startedAtRef = useRef<number>(0);
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const firstMountRef = useRef(true);
 
@@ -34,10 +35,7 @@ export function Preloader({
     }, remaining);
   };
 
-  // Preloader awal minimal 2 detik
   useEffect(() => {
-    startedAtRef.current = Date.now();
-    scheduleHide(startedAtRef.current);
     return () => {
       if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
     };
@@ -46,6 +44,9 @@ export function Preloader({
   // Setiap klik tautan menu internal → tampilkan preloader min 2 detik
   useEffect(() => {
     const handleDocumentClick = (e: MouseEvent) => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        return;
+      }
       if (
         e.defaultPrevented ||
         e.button !== 0 ||
@@ -146,8 +147,7 @@ export function Preloader({
                 alt={brandName}
                 width={96}
                 height={96}
-                unoptimized
-                priority
+                unoptimized={!logoUrl.startsWith("/images/")}
                 className="relative rounded-full object-contain shadow-soft bg-surface"
               />
             </div>

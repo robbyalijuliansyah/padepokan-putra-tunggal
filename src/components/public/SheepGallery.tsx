@@ -36,8 +36,10 @@ export function SheepGallery({ images, status }: SheepGalleryProps) {
           src={current.imageUrl}
           alt={current.altText}
           fill
-          unoptimized
+          sizes="(max-width: 1024px) 100vw, 50vw"
+          unoptimized={!current.imageUrl.startsWith("/images/")}
           priority
+          fetchPriority="high"
           className="object-cover group-hover:scale-[1.02] transition-transform duration-300"
         />
         <div className="absolute top-3 left-3">
@@ -68,7 +70,8 @@ export function SheepGallery({ images, status }: SheepGalleryProps) {
                 src={img.imageUrl}
                 alt={img.altText}
                 fill
-                unoptimized
+                sizes="120px"
+                unoptimized={!img.imageUrl.startsWith("/images/")}
                 className="object-cover"
               />
             </button>

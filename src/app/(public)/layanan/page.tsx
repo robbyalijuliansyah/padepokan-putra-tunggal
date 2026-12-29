@@ -279,14 +279,15 @@ export default async function LayananPage() {
             </HeroStagger>
 
             {/* Kolom Kanan: Visual Showcase Kandang & Quick Jump Layanan */}
-            <BlurReveal className="lg:col-span-5 space-y-3" delay={0.12}>
+            <div className="lg:col-span-5 space-y-3">
               <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden border border-white/20 shadow-soft bg-[#112219] group">
                 <Image
                   src="/images/sheep/pejantan-priangan-01.jpg"
                   alt={`Kandang dan layanan perawatan domba ${settings.brandName} Subang`}
                   fill
-                  unoptimized
+                  sizes="(max-width: 1024px) 100vw, 42vw"
                   priority
+                  fetchPriority="high"
                   className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
@@ -339,7 +340,7 @@ export default async function LayananPage() {
                   );
                 })}
               </div>
-            </BlurReveal>
+            </div>
           </div>
         </div>
       </section>
@@ -350,7 +351,7 @@ export default async function LayananPage() {
         <BlurReveal className="space-y-5" delay={0.05}>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-gold mb-1">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-gold-ink mb-1">
                 Layanan Aktif
               </p>
               <h2 className="font-display text-2xl sm:text-3xl text-forest-ink tracking-tight">
@@ -384,7 +385,7 @@ export default async function LayananPage() {
                         src={cover.src}
                         alt={cover.alt}
                         fill
-                        unoptimized
+                        sizes="(max-width: 1024px) 100vw, 50vw"
                         className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/10" />
@@ -466,7 +467,7 @@ export default async function LayananPage() {
         >
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 pb-5 border-b border-borderline">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-gold mb-1">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-gold-ink mb-1">
                 WhatsApp-First Reservation
               </p>
               <h2 className="font-display text-2xl sm:text-3xl text-forest-ink">
@@ -532,7 +533,7 @@ export default async function LayananPage() {
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-gold mb-1">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-gold-ink mb-1">
                 Informasi Tambahan
               </p>
               <h2 className="font-display text-2xl text-forest-ink">

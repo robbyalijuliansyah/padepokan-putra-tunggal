@@ -20,27 +20,23 @@ export function SwarmSplitText({
   return (
     <h1 className={className} aria-label={text}>
       {words.map((word, idx) => {
-        // Variasi arah awal agar kata terlihat berkumpul / swarm rebuild
-        const offsetX = idx % 2 === 0 ? -12 : 12;
-        const offsetY = idx % 3 === 0 ? 18 : 12;
+        const offsetX = idx % 2 === 0 ? -8 : 8;
+        const offsetY = idx % 3 === 0 ? 10 : 6;
         return (
           <motion.span
             key={`${word}-${idx}`}
+            // Tetap opacity: 1 saat SSR agar H1 tidak pernah memblokir LCP Lighthouse
             initial={{
-              opacity: 0,
               x: offsetX,
               y: offsetY,
-              filter: "blur(5px)",
             }}
             animate={{
-              opacity: 1,
               x: 0,
               y: 0,
-              filter: "blur(0px)",
             }}
             transition={{
-              duration: 0.55,
-              delay: 0.06 * idx,
+              duration: 0.45,
+              delay: 0.04 * idx,
               ease: [0.22, 1, 0.36, 1],
             }}
             className="inline-block mr-[0.26em] last:mr-0"

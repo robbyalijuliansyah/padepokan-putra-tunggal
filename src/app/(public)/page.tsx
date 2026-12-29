@@ -151,15 +151,17 @@ export default async function HomePage() {
               </HeroStaggerItem>
             </HeroStagger>
 
-            <BlurReveal className="lg:col-span-6" delay={0.12}>
+            <div className="lg:col-span-6">
               <div className="relative">
                 <div className="relative aspect-[16/9] w-full rounded-2xl overflow-hidden border border-white/25 shadow-soft bg-[#112219] group">
                   <Image
                     src={settings.bannerUrl}
                     alt={`Kandang dan domba ${settings.brandName} Cipunagara Subang`}
                     fill
-                    unoptimized
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    unoptimized={!settings.bannerUrl.startsWith("/images/")}
                     priority
+                    fetchPriority="high"
                     className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                   />
                   <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/55 to-transparent" />
@@ -174,7 +176,7 @@ export default async function HomePage() {
                   </div>
                 </div>
               </div>
-            </BlurReveal>
+            </div>
           </div>
         </div>
       </section>
@@ -187,7 +189,7 @@ export default async function HomePage() {
         <div className="rounded-2xl border border-borderline bg-surface p-5 sm:p-7 shadow-card space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-gold mb-1">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-gold-ink mb-1">
                 Dua Pilar Padepokan Putra Tunggal
               </p>
               <h2 className="font-display text-2xl sm:text-3xl text-forest-ink tracking-tight">
@@ -255,7 +257,7 @@ export default async function HomePage() {
                       <span className="w-10 h-10 rounded-xl bg-sage-soft text-forest-ink inline-flex items-center justify-center border border-forest/15">
                         <Icon className="w-5 h-5" />
                       </span>
-                      <span className="rounded-full bg-gold/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gold">
+                      <span className="rounded-full bg-gold/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gold-ink">
                         Layanan Jasa
                       </span>
                     </div>
@@ -282,7 +284,7 @@ export default async function HomePage() {
         <div className="rounded-2xl border border-borderline bg-surface p-5 sm:p-8 shadow-soft">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-borderline">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-gold mb-1">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-gold-ink mb-1">
                 Katalog Ready Stock
               </p>
               <h2 className="font-display text-2xl sm:text-3xl text-forest-ink tracking-tight">
@@ -346,6 +348,7 @@ export default async function HomePage() {
 
       {/* Keunggulan Ringkas */}
       <BlurReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
+        <h2 className="sr-only">Keunggulan Padepokan Putra Tunggal</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="rounded-2xl border border-borderline bg-surface p-5 flex items-start gap-3.5 shadow-card hover:-translate-y-0.5 hover:border-forest/35 transition-all">
             <div className="w-10 h-10 rounded-xl bg-sage-soft text-forest-ink inline-flex items-center justify-center shrink-0">
