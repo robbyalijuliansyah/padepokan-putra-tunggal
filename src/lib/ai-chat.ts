@@ -108,12 +108,59 @@ function pickRelevantSheep(
   return [];
 }
 
+let cachedGeminiModel: string | null = null;
+
+async function discoverGeminiModel(apiKey: string): Promise<string | null> {
+  if (cachedGeminiModel) return cachedGeminiModel;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8_000);
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`,
+      { signal: controller.signal }
+    );
+    if (!res.ok) {
+      console.warn(`Gemini listModels returned HTTP ${res.status}`);
+      return null;
+    }
+    const data = (await res.json()) as {
+      models?: Array<{
+        name?: string;
+        supportedGenerationMethods?: string[];
+      }>;
+    };
+    const usable = (data.models ?? [])
+      .filter((m) =>
+        m.supportedGenerationMethods?.includes("generateContent")
+      )
+      .map((m) => (m.name ?? "").replace(/^models\//, ""))
+      .filter(Boolean);
+
+    const picked =
+      usable.find((n) => /gemini-.*flash/i.test(n) && !/embedding|tts|image|audio|thinking/i.test(n)) ||
+      usable.find((n) => /gemini/i.test(n)) ||
+      usable[0] ||
+      null;
+
+    if (picked) {
+      cachedGeminiModel = picked;
+      console.info(`Gemini auto-discovered model: ${picked}`);
+    }
+    return picked;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 async function callGemini(
   systemPrompt: string,
   history: ChatTurn[],
   message: string
 ): Promise<string | null> {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  const rawKey = process.env.GEMINI_API_KEY?.trim();
+  const apiKey = rawKey?.replace(/^["']|["']$/g, "");
   if (!apiKey) return null;
 
   const preferred = process.env.GEMINI_MODEL?.trim();
@@ -121,9 +168,11 @@ async function callGemini(
     new Set(
       [
         preferred,
+        cachedGeminiModel,
         "gemini-2.5-flash",
+        "gemini-flash-latest",
         "gemini-2.0-flash",
-        "gemini-2.5-flash-lite",
+        "gemini-1.5-flash",
       ].filter((m): m is string => Boolean(m))
     )
   );
@@ -136,7 +185,7 @@ async function callGemini(
     { role: "user", parts: [{ text: message }] },
   ];
 
-  for (const model of candidates) {
+  const tryModel = async (model: string): Promise<string | null> => {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 14_000);
@@ -162,8 +211,11 @@ async function callGemini(
       });
 
       if (!res.ok) {
-        console.warn(`Gemini model ${model} returned HTTP ${res.status}`);
-        continue;
+        const errBody = await res.text().catch(() => "");
+        console.warn(
+          `Gemini model ${model} returned HTTP ${res.status}: ${errBody.slice(0, 160)}`
+        );
+        return null;
       }
 
       const data = (await res.json()) as {
@@ -176,12 +228,31 @@ async function callGemini(
         .map((p) => p.text ?? "")
         .join("")
         .trim();
-      if (text) return text;
+      if (text) {
+        cachedGeminiModel = model;
+        return text;
+      }
+      return null;
     } catch (err) {
-      console.warn(`Gemini model ${model} request error:`, err instanceof Error ? err.message : "unknown");
+      console.warn(
+        `Gemini model ${model} request error:`,
+        err instanceof Error ? err.message : "unknown"
+      );
+      return null;
     } finally {
       clearTimeout(timeout);
     }
+  };
+
+  for (const model of candidates) {
+    const result = await tryModel(model);
+    if (result) return result;
+  }
+
+  // Auto-discover available model for this API key if default names returned 404
+  const discovered = await discoverGeminiModel(apiKey);
+  if (discovered && !candidates.includes(discovered)) {
+    return tryModel(discovered);
   }
 
   return null;
